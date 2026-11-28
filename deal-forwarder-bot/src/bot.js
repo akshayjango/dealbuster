@@ -714,15 +714,6 @@ async function main() {
           logEvent(`Skipped: Duplicate ASIN "${detectedAsin}" (${hoursAgo}h ago)`, channelTitle, rawText);
           return;
         }
-        // Also check Cloudflare Worker DO authoritative ledger
-        const inWorker = await isAlreadyPostedInAdminApi([detectedAsin, asinKey]);
-        if (inWorker) {
-          console.log(`⏩ Skipped: ASIN "${detectedAsin}" was already posted in Cloudflare Worker DO.`);
-          logEvent(`Skipped: Duplicate ASIN in Worker DO`, channelTitle, rawText);
-          dedupCache[asinKey] = Date.now();
-          saveDedupCache(dedupCache);
-          return;
-        }
         inFlightClaims.add(asinKey);
         claimedAsinKey = asinKey;
       }
@@ -763,18 +754,6 @@ async function main() {
           console.log(`⏩ Skipped: Duplicate deal title "${normTitle}" posted ${hoursAgo}h ago.`);
           logEvent(`Skipped: Duplicate title (${hoursAgo}h ago)`, channelTitle, rawText);
           return;
-        }
-
-        // Fuzzy similarity check against recent posted titles buffer
-        // Skip fuzzy title blocking when an explicit fresh ASIN was already verified
-        if (!detectedAsin) {
-          const matchedRecent = checkRecentTitleMatch(normTitle);
-          if (matchedRecent) {
-            const hoursAgo = ((Date.now() - matchedRecent.time) / (1000 * 60 * 60)).toFixed(1);
-            console.log(`⏩ Skipped: Highly similar deal "${normTitle}" matches recent "${matchedRecent.title}" (${hoursAgo}h ago).`);
-            logEvent(`Skipped: Similar deal title (${hoursAgo}h ago)`, channelTitle, rawText);
-            return;
-          }
         }
 
         inFlightClaims.add(titleKey);
@@ -882,7 +861,7 @@ async function main() {
         }
       }
 
-      // 7. Deduplication check by canonical product ID and Cloudflare Worker DO ledger
+      // 7. Deduplication check by canonical product ID (short-term cross-channel dedup)
       for (const link of validDeals) {
         const dealId = link.id;
         if (!dealId) continue;
@@ -891,19 +870,6 @@ async function main() {
           const hoursAgo = dedupCache[dealId] ? ((Date.now() - dedupCache[dealId]) / (1000 * 60 * 60)).toFixed(1) : 0;
           console.log(`⏩ Skipped: Duplicate canonical product "${dealId}" posted ${hoursAgo}h ago.`);
           logEvent(`Skipped: Duplicate canonical product (${hoursAgo}h ago)`, channelTitle, rawText);
-          return;
-        }
-
-        // Check Cloudflare Worker DO ledger for canonicalId, pid, asin
-        const checkKeys = [dealId];
-        if (link.pid) checkKeys.push(link.pid);
-        if (link.asin) checkKeys.push(link.asin);
-        const inWorker = await isAlreadyPostedInAdminApi(checkKeys);
-        if (inWorker) {
-          console.log(`⏩ Skipped: Product "${dealId}" already in Cloudflare Worker DO ledger.`);
-          logEvent(`Skipped: Product in Worker DO`, channelTitle, rawText);
-          dedupCache[dealId] = Date.now();
-          saveDedupCache(dedupCache);
           return;
         }
       }
