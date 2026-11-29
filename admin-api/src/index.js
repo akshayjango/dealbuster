@@ -6310,6 +6310,17 @@ function getProductRating(p) {
   return null;
 }
 
+// Temporary toggle: pause all Amazon deals/links from being auto-posted to @dealbusterindia
+const PAUSE_AMAZON_TG_POSTS = true;
+
+function isAmazonDeal(deal) {
+  if (!deal) return false;
+  if (deal.store === 'amazon') return true;
+  if (deal.asin && /^[A-Z0-9]{10}$/i.test(String(deal.asin).trim())) return true;
+  const link = (deal.link || '').toLowerCase();
+  return /(?:amazon\.(?:in|com)|amzn\.(?:to|in)|amazn\.lt|link\.amazon|a\.co)/i.test(link);
+}
+
 function isAjioDeal(deal) {
   if (!deal) return false;
   if (deal.store === 'ajio') return true;
@@ -7059,6 +7070,7 @@ async function postDealsAndTrack(products, env, { isLowestPricePost = false } = 
     if (isZeroPrice(p)) { console.log(`Skipping TG post (₹0/no price): ${p.title || p.id}`); return false; }
     if (p.priceIncreased) { console.log(`Skipping TG post (price increased >15%/25%): ${p.title || p.id}`); return false; }
     if (isAjioDeal(p)) { console.log(`Skipping TG post (Ajio deal — app/site only): ${p.title || p.id}`); return false; }
+    if (PAUSE_AMAZON_TG_POSTS && isAmazonDeal(p)) { console.log(`Skipping TG post (Amazon TG posting paused): ${p.title || p.id}`); return false; }
     return true;
   });
   if (!list.length) return;
@@ -7185,7 +7197,13 @@ async function promptAdminForUptoDeals(products, env) {
 // force is set — force still claims before sending, it only bypasses the
 // "seen before" check for deliberate manual re-posts).
 async function sendToChannels(products, env, { force = false, companionDm = true, mode = 'all', isLowestPricePost = false } = {}) {
-  const list = (products || []).filter(Boolean);
+  const list = (products || []).filter(Boolean).filter(p => {
+    if (!force && PAUSE_AMAZON_TG_POSTS && isAmazonDeal(p)) {
+      console.log(`Skipping TG send (Amazon TG posting paused): ${p.title || p.id}`);
+      return false;
+    }
+    return true;
+  });
   if (!list.length) return 0;
 
   if (env.TG_POSTER) {
@@ -7553,6 +7571,7 @@ async function getUnpostedTgFresh(env, mode) {
     // 1) Prompt admin for any new upto deals (never blocks normal channel deals)
     const uptoCandidates = products.filter(p => {
       if (!hasUptoOffInTitle(p.title) || p.outOfStock || isZeroPrice(p) || p.priceIncreased) return false;
+      if (PAUSE_AMAZON_TG_POSTS && isAmazonDeal(p)) return false;
       if (cutoffMs !== null && Date.parse(p.addedAt) < cutoffMs) return false;
       if (isRecentPost(p)) return false;
       return true;
@@ -7566,6 +7585,7 @@ async function getUnpostedTgFresh(env, mode) {
       if (p.hidden || p.outOfStock || isZeroPrice(p) || p.priceIncreased) return false;
       if (hasUptoOffInTitle(p.title)) return false;
       if (isAjioDeal(p)) return false; // Ajio deals are site/app only, never post to TG channel
+      if (PAUSE_AMAZON_TG_POSTS && isAmazonDeal(p)) return false;
       if (cutoffMs !== null && Date.parse(p.addedAt) < cutoffMs) return false;
       return true;
     }).slice(0, 100);
@@ -7586,6 +7606,7 @@ async function getUnpostedTgFresh(env, mode) {
   const unposted = products.filter(p => {
     const isUpto = hasUptoOffInTitle(p.title);
     if ((p.hidden && !isUpto) || p.outOfStock || isZeroPrice(p) || isAlreadyPosted(p, postedIds) || isAjioDeal(p)) return false;
+    if (PAUSE_AMAZON_TG_POSTS && isAmazonDeal(p)) return false;
     if (cutoffMs !== null && Date.parse(p.addedAt) < cutoffMs) return false;
     const addedTime = Date.parse(p.addedAt || 0);
     if (!addedTime || (now - addedTime) > MAX_TG_POST_AGE_MS) return false;

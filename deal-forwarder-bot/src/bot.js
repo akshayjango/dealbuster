@@ -153,6 +153,7 @@ function cleanDedupCache(cache, ttlHours) {
   const maxAge = ttlHours * 60 * 60 * 1000;
   let changed = false;
   for (const [id, timestamp] of Object.entries(cache)) {
+    if (id === 'emoji_index' || typeof timestamp !== 'number') continue;
     if (now - timestamp > maxAge) {
       delete cache[id];
       changed = true;
@@ -182,7 +183,20 @@ async function main() {
 
   const config = loadConfig();
   const dedupCache = loadDedupCache();
-  cleanDedupCache(dedupCache, config.dedup_ttl_hours || 24);
+  const dedupTtlHours = Number(config.dedup_ttl_hours ?? 0.5);
+  const dedupTtlMs = dedupTtlHours * 60 * 60 * 1000;
+  cleanDedupCache(dedupCache, dedupTtlHours);
+
+  function isDedupActive(key) {
+    if (!key) return false;
+    const ts = dedupCache[key];
+    if (typeof ts !== 'number') return false;
+    if (Date.now() - ts >= dedupTtlMs) {
+      delete dedupCache[key];
+      return false;
+    }
+    return true;
+  }
 
   console.log('🔄 Initializing Telegram client...');
   const client = new TelegramClient(
@@ -459,6 +473,7 @@ async function main() {
       for (const m of msgs) {
         if (!m.message) continue;
         const msgDate = (m.date || 0) * 1000 || Date.now();
+        if (Date.now() - msgDate >= dedupTtlMs) continue;
         const urls = extractUrls(m.message, m.entities);
         for (const u of urls) {
           const canonical = extractCanonicalDealId(u);
@@ -685,15 +700,15 @@ async function main() {
       // 0. FAST RAW URL PRE-CHECK
       const rawUrls = extractUrls(rawText, msg.entities);
 
-      // DealsPing: Skip all Amazon deals immediately! Only non-Amazon deals allowed.
-      if (isDealsPing && (isAmazonUrl(rawText) || rawUrls.some(u => isAmazonUrl(u) || u.includes('dealsping.in/amz') || u.includes('amazn.') || u.includes('amzn.')))) {
-        console.log(`⏩ Skipped: Amazon deal from DealsPing (${channelTitle}). Only non-Amazon deals are accepted from DealsPing.`);
-        logEvent('Skipped: DealsPing Amazon deal', channelTitle, rawText);
+      // Skip all Amazon deals when pause_amazon_deals is enabled (or from DealsPing)
+      if ((config.pause_amazon_deals || isDealsPing) && (isAmazonUrl(rawText) || rawUrls.some(u => isAmazonUrl(u) || u.includes('dealsping.in/amz') || u.includes('amazn.') || u.includes('amzn.')))) {
+        console.log(`⏩ Skipped: Amazon deal from ${channelTitle} (Amazon TG posting paused / non-Amazon only).`);
+        logEvent(`Skipped: Amazon deal (${channelTitle})`, channelTitle, rawText);
         return;
       }
       for (const u of rawUrls) {
-        if (dedupCache['url_' + u] || dedupCache[u]) {
-          console.log(`⏩ Skipped: URL "${u}" was already posted.`);
+        if (isDedupActive('url_' + u) || isDedupActive(u)) {
+          console.log(`⏩ Skipped: URL "${u}" was already posted within ${dedupTtlHours * 60}m.`);
           logEvent(`Skipped: Duplicate URL`, channelTitle, rawText);
           return;
         }
@@ -708,10 +723,10 @@ async function main() {
       }
       if (detectedAsin) {
         const asinKey = 'amazon_' + detectedAsin;
-        if (dedupCache[asinKey] || inFlightClaims.has(asinKey)) {
-          const hoursAgo = dedupCache[asinKey] ? ((Date.now() - dedupCache[asinKey]) / (1000 * 60 * 60)).toFixed(1) : 0;
-          console.log(`⏩ Skipped: ASIN "${detectedAsin}" was already posted ${hoursAgo}h ago.`);
-          logEvent(`Skipped: Duplicate ASIN "${detectedAsin}" (${hoursAgo}h ago)`, channelTitle, rawText);
+        if (isDedupActive(asinKey) || inFlightClaims.has(asinKey)) {
+          const minsAgo = dedupCache[asinKey] ? Math.round((Date.now() - dedupCache[asinKey]) / 60000) : 0;
+          console.log(`⏩ Skipped: ASIN "${detectedAsin}" was already posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Duplicate ASIN "${detectedAsin}" (${minsAgo}m ago)`, channelTitle, rawText);
           return;
         }
         inFlightClaims.add(asinKey);
@@ -727,10 +742,10 @@ async function main() {
           logEvent('Skipped: Concurrent cross-channel duplicate (in-flight)', channelTitle, rawText);
           return;
         }
-        if (dedupCache[fingerprint]) {
-          const hoursAgo = ((Date.now() - dedupCache[fingerprint]) / (1000 * 60 * 60)).toFixed(1);
-          console.log(`⏩ Skipped: Duplicate deal content across channels posted ${hoursAgo}h ago.`);
-          logEvent(`Skipped: Cross-channel duplicate (${hoursAgo}h ago)`, channelTitle, rawText);
+        if (isDedupActive(fingerprint)) {
+          const minsAgo = Math.round((Date.now() - dedupCache[fingerprint]) / 60000);
+          console.log(`⏩ Skipped: Duplicate deal content across channels posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Cross-channel duplicate (${minsAgo}m ago)`, channelTitle, rawText);
           return;
         }
         inFlightClaims.add(fingerprint);
@@ -749,10 +764,10 @@ async function main() {
           return;
         }
 
-        if (dedupCache[titleKey]) {
-          const hoursAgo = ((Date.now() - dedupCache[titleKey]) / (1000 * 60 * 60)).toFixed(1);
-          console.log(`⏩ Skipped: Duplicate deal title "${normTitle}" posted ${hoursAgo}h ago.`);
-          logEvent(`Skipped: Duplicate title (${hoursAgo}h ago)`, channelTitle, rawText);
+        if (isDedupActive(titleKey)) {
+          const minsAgo = Math.round((Date.now() - dedupCache[titleKey]) / 60000);
+          console.log(`⏩ Skipped: Duplicate deal title "${normTitle}" posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Duplicate title (${minsAgo}m ago)`, channelTitle, rawText);
           return;
         }
 
@@ -840,10 +855,10 @@ async function main() {
                           config.channel_rules?.[chatUsername] ||
                           (isDealsPing ? config.channel_rules?.['@DealPing'] : null) ||
                           (isLootPing ? config.channel_rules?.['@lootping'] : null);
-      const isNonAmazonOnly = isDealsPing || Boolean(channelRule?.non_amazon_only);
+      const isNonAmazonOnly = Boolean(config.pause_amazon_deals) || isDealsPing || Boolean(channelRule?.non_amazon_only);
 
       if (isNonAmazonOnly && validDeals.some(l => l.store === 'amazon')) {
-        console.log(`⏩ Skipped: Amazon deal from ${channelTitle} (configured for non-Amazon deals only).`);
+        console.log(`⏩ Skipped: Amazon deal from ${channelTitle} (Amazon TG posting paused / non-Amazon deals only).`);
         logEvent(`Skipped: Amazon deal from ${channelTitle}`, channelTitle, rawText);
         return;
       }
@@ -866,10 +881,10 @@ async function main() {
         const dealId = link.id;
         if (!dealId) continue;
 
-        if (dedupCache[dealId] || inFlightClaims.has(dealId)) {
-          const hoursAgo = dedupCache[dealId] ? ((Date.now() - dedupCache[dealId]) / (1000 * 60 * 60)).toFixed(1) : 0;
-          console.log(`⏩ Skipped: Duplicate canonical product "${dealId}" posted ${hoursAgo}h ago.`);
-          logEvent(`Skipped: Duplicate canonical product (${hoursAgo}h ago)`, channelTitle, rawText);
+        if (isDedupActive(dealId) || inFlightClaims.has(dealId)) {
+          const minsAgo = dedupCache[dealId] ? Math.round((Date.now() - dedupCache[dealId]) / 60000) : 0;
+          console.log(`⏩ Skipped: Duplicate canonical product "${dealId}" posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Duplicate canonical product (${minsAgo}m ago)`, channelTitle, rawText);
           return;
         }
       }
@@ -991,6 +1006,7 @@ async function main() {
 
   // Periodically refresh dedupCache from recent messages in @dealbusterindia (every 5 minutes)
   setInterval(() => {
+    cleanDedupCache(dedupCache, dedupTtlHours);
     seedDedupFromTargetChannel(client, targetPeer).catch(() => {});
   }, 5 * 60 * 1000);
 
