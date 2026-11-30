@@ -5956,7 +5956,9 @@ function dealLink(product, tag, env = {}) {
   const isAmz = product?.store === 'amazon' || product?.asin || (product?.link && /amazon\.(?:in|com)|amzn\.(?:to|in)|link\.amazon|a\.co|dealbuster\.in\/(?:open|go)/i.test(product.link));
   if (isAmz) {
     if (product.asin) {
-      return `https://www.amazon.in/dp/${product.asin}?tag=${tag}`;
+      return tag === TAG_TG
+        ? `https://www.amazon.in/gp/aw/d/${product.asin}?tag=${tag}`
+        : `https://www.amazon.in/dp/${product.asin}?tag=${tag}`;
     }
     return tagAmazonUrl(product.link || '', tag);
   }
@@ -6311,7 +6313,7 @@ function getProductRating(p) {
 }
 
 // Temporary toggle: pause all Amazon deals/links from being auto-posted to @dealbusterindia
-const PAUSE_AMAZON_TG_POSTS = true;
+const PAUSE_AMAZON_TG_POSTS = false;
 
 function isAmazonDeal(deal) {
   if (!deal) return false;

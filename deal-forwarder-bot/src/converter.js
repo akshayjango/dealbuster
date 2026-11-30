@@ -202,7 +202,7 @@ export async function convertToEarnKaro(dealUrlOrText, token) {
  * Build Amazon Affiliate URL
  */
 export function buildAmazonUrl(asin, tag = 'tgamzn-21') {
-  return `https://www.amazon.in/dp/${asin}?tag=${tag}`;
+  return `https://www.amazon.in/gp/aw/d/${asin}?tag=${tag}`;
 }
 
 /**
