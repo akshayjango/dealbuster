@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -409,6 +410,11 @@ async function main(options = {}) {
         dedupCache[fp] = now;
         added++;
       }
+      const exactKey = getExactTextKey(text);
+      if (exactKey && !dedupCache[exactKey]) {
+        dedupCache[exactKey] = now;
+        added++;
+      }
       const normTitle = normalizeDealTitle(text);
       if (normTitle && normTitle.length >= 6) {
         const tKey = 'title_' + normTitle.replace(/\s+/g, '');
@@ -520,6 +526,11 @@ async function main(options = {}) {
         const fp = getDealFingerprint(m.message, m.media);
         if (fp && !dedupCache[fp]) {
           dedupCache[fp] = msgDate;
+          addedCount++;
+        }
+        const exactKey = getExactTextKey(m.message);
+        if (exactKey && !dedupCache[exactKey]) {
+          dedupCache[exactKey] = msgDate;
           addedCount++;
         }
         const normTitle = normalizeDealTitle(m.message);
@@ -679,11 +690,27 @@ async function main(options = {}) {
     return 'fp_' + clean + (photoId ? `_m${photoId}` : '');
   }
 
+  function getExactTextKey(text) {
+    if (!text) return '';
+    // Normalize the full message text (strip URLs, emojis/punctuation, collapse whitespace)
+    // so identical deal texts are caught regardless of affiliate URLs or rotating leading emoji.
+    const normalized = String(text)
+      .replace(/https?:\/\/[^\s)>\]"']+/gi, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .toLowerCase();
+    if (normalized.length < 8) return '';
+    const hash = crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 24);
+    return 'exact_' + hash;
+  }
+
   // Core message processor: converts links, validates stores, applies filters, and queues for posting
   async function handleIncomingMessage(msg, matchedEntity = null) {
     let claimedFingerprint = null;
     let claimedTitleKey = null;
     let claimedAsinKey = null;
+    let claimedExactTextKey = null;
+    let claimedExactOutputKey = null;
     let validDeals = [];
     try {
       if (!msg || !msg.message) return;
@@ -731,6 +758,25 @@ async function main(options = {}) {
         console.log(`⏩ Skipped: Amazon deal from ${channelTitle} (Amazon TG posting paused / non-Amazon only).`);
         logEvent(`Skipped: Amazon deal (${channelTitle})`, channelTitle, rawText);
         return;
+      }
+
+      // 0a. ALWAYS-ON EXACT TEXT DEDUPLICATION (never bypassed by skip_dedup):
+      // Drops spot/same-minute duplicates across channels that have the exact same full text.
+      const exactTextKey = getExactTextKey(rawText);
+      if (exactTextKey) {
+        if (inFlightClaims.has(exactTextKey)) {
+          console.log(`⏩ Skipped: Exact duplicate deal text already in-flight from another channel.`);
+          logEvent('Skipped: Exact duplicate text (in-flight)', channelTitle, rawText);
+          return;
+        }
+        if (isDedupActive(exactTextKey)) {
+          const minsAgo = Math.round((Date.now() - dedupCache[exactTextKey]) / 60000);
+          console.log(`⏩ Skipped: Exact duplicate deal text posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Exact duplicate text (${minsAgo}m ago)`, channelTitle, rawText);
+          return;
+        }
+        inFlightClaims.add(exactTextKey);
+        claimedExactTextKey = exactTextKey;
       }
       if (!skipDedup) {
         for (const u of rawUrls) {
@@ -912,6 +958,24 @@ async function main(options = {}) {
         }
       }
 
+      // 7b. Always-on exact formatted output text dedup (catches identical posts even if raw text had differing @mentions/CTAs)
+      const exactOutputKey = getExactTextKey(result.text);
+      if (exactOutputKey && exactOutputKey !== claimedExactTextKey) {
+        if (inFlightClaims.has(exactOutputKey)) {
+          console.log(`⏩ Skipped: Exact duplicate formatted deal text already in-flight.`);
+          logEvent('Skipped: Exact duplicate output text (in-flight)', channelTitle, rawText);
+          return;
+        }
+        if (isDedupActive(exactOutputKey)) {
+          const minsAgo = Math.round((Date.now() - dedupCache[exactOutputKey]) / 60000);
+          console.log(`⏩ Skipped: Exact duplicate formatted deal text posted ${minsAgo}m ago.`);
+          logEvent(`Skipped: Exact duplicate output text (${minsAgo}m ago)`, channelTitle, rawText);
+          return;
+        }
+        inFlightClaims.add(exactOutputKey);
+        claimedExactOutputKey = exactOutputKey;
+      }
+
       // Record in dedup cache and in-flight claims immediately to prevent any concurrent race
       for (const link of validDeals) {
         if (link.id) {
@@ -939,6 +1003,12 @@ async function main(options = {}) {
       }
       if (claimedAsinKey) {
         dedupCache[claimedAsinKey] = Date.now();
+      }
+      if (claimedExactTextKey) {
+        dedupCache[claimedExactTextKey] = Date.now();
+      }
+      if (claimedExactOutputKey) {
+        dedupCache[claimedExactOutputKey] = Date.now();
       }
       if (typeof result.nextEmojiIndex === 'number') {
         dedupCache.emoji_index = result.nextEmojiIndex;
@@ -974,6 +1044,12 @@ async function main(options = {}) {
       }
       if (claimedAsinKey) {
         inFlightClaims.delete(claimedAsinKey);
+      }
+      if (claimedExactTextKey) {
+        inFlightClaims.delete(claimedExactTextKey);
+      }
+      if (claimedExactOutputKey) {
+        inFlightClaims.delete(claimedExactOutputKey);
       }
       for (const link of validDeals || []) {
         if (link?.id) inFlightClaims.delete(link.id);
