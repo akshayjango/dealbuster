@@ -64,7 +64,7 @@ const handleReloginRequest = createReloginHandler({
       }
       botState.status = 'reconnecting';
       botState.authError = null;
-      await main();
+      await main({ skipDeployDelay: true });
     } finally {
       restartInProgress = false;
     }
@@ -91,6 +91,18 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`🌐 Health check server listening on port ${PORT}`);
 });
+
+async function gracefulShutdown(signal) {
+  console.log(`\n🛑 Received ${signal}, disconnecting Telegram client cleanly...`);
+  if (activeClient) {
+    try { await activeClient.disconnect(); } catch {}
+    activeClient = null;
+  }
+  try { server.close(); } catch {}
+  process.exit(0);
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 // Self-ping to keep Render free tier awake 24/7
 const pingUrl = process.env.RENDER_EXTERNAL_URL || process.env.SELF_PING_URL;
@@ -164,7 +176,7 @@ function cleanDedupCache(cache, ttlHours) {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function main() {
+async function main(options = {}) {
   console.log('========================================================');
   console.log('     DealBuster Telegram Channel Auto-Forwarder         ');
   console.log('========================================================\n');
@@ -199,6 +211,10 @@ async function main() {
   }
 
   console.log('🔄 Initializing Telegram client...');
+  if (process.env.RENDER && !options.skipDeployDelay) {
+    console.log('⏳ Render deploy detected: waiting 15s for previous instance to disconnect...');
+    await sleep(15000);
+  }
   const client = new TelegramClient(
     new StringSession(sessionString),
     parseInt(apiId, 10),
