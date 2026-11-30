@@ -213,8 +213,8 @@ async function main(options = {}) {
 
   console.log('🔄 Initializing Telegram client...');
   if (process.env.RENDER && !options.skipDeployDelay) {
-    console.log('⏳ Render deploy detected: waiting 15s for previous instance to disconnect...');
-    await sleep(15000);
+    console.log('⏳ Render deploy detected: waiting 30s for previous instance to disconnect...');
+    await sleep(30000);
   }
   const client = new TelegramClient(
     new StringSession(sessionString),
