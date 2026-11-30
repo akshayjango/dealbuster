@@ -690,12 +690,22 @@ async function main() {
       const rawText = msg.message || '';
       if (!rawText.trim()) return;
 
-      // DealsPing check
+      // DealsPing & LootPing detection + channel rules
       const isDealsPing = (chatUsername === 'dealping') ||
                           (channelTitle && /dealping/i.test(channelTitle)) ||
                           chatIdStr === '2549771239' ||
                           rawChatId === '-1002549771239' ||
                           rawPeerId === '2549771239';
+      const isLootPing = (chatUsername === 'lootping') ||
+                         (channelTitle && /lootping/i.test(channelTitle)) ||
+                         chatIdStr === '1175095956' ||
+                         rawChatId === '-1001175095956' ||
+                         rawPeerId === '1175095956';
+      const channelRule = config.channel_rules?.[`@${chatUsername}`] ||
+                          config.channel_rules?.[chatUsername] ||
+                          (isDealsPing ? config.channel_rules?.['@DealPing'] : null) ||
+                          (isLootPing ? config.channel_rules?.['@lootping'] : null);
+      const skipDedup = Boolean(channelRule?.skip_dedup);
 
       // 0. FAST RAW URL PRE-CHECK
       const rawUrls = extractUrls(rawText, msg.entities);
@@ -706,22 +716,26 @@ async function main() {
         logEvent(`Skipped: Amazon deal (${channelTitle})`, channelTitle, rawText);
         return;
       }
-      for (const u of rawUrls) {
-        if (isDedupActive('url_' + u) || isDedupActive(u)) {
-          console.log(`⏩ Skipped: URL "${u}" was already posted within ${dedupTtlHours * 60}m.`);
-          logEvent(`Skipped: Duplicate URL`, channelTitle, rawText);
-          return;
+      if (!skipDedup) {
+        for (const u of rawUrls) {
+          if (isDedupActive('url_' + u) || isDedupActive(u)) {
+            console.log(`⏩ Skipped: URL "${u}" was already posted within ${dedupTtlHours * 60}m.`);
+            logEvent(`Skipped: Duplicate URL`, channelTitle, rawText);
+            return;
+          }
         }
       }
 
       // 1. FAST ASIN PRE-CHECK:
       // If message contains an Amazon link whose ASIN was already posted or in-flight, skip immediately!
       let detectedAsin = null;
-      for (const u of rawUrls) {
-        const a = extractAmazonAsin(u);
-        if (a) { detectedAsin = a.toUpperCase(); break; }
+      if (!skipDedup) {
+        for (const u of rawUrls) {
+          const a = extractAmazonAsin(u);
+          if (a) { detectedAsin = a.toUpperCase(); break; }
+        }
       }
-      if (detectedAsin) {
+      if (!skipDedup && detectedAsin) {
         const asinKey = 'amazon_' + detectedAsin;
         if (isDedupActive(asinKey) || inFlightClaims.has(asinKey)) {
           const minsAgo = dedupCache[asinKey] ? Math.round((Date.now() - dedupCache[asinKey]) / 60000) : 0;
@@ -736,7 +750,7 @@ async function main() {
       // 2. FAST CONTENT PRE-CHECK & SYNCHRONOUS IN-FLIGHT CLAIM:
       // If the deal was already posted or is being processed concurrently by another channel, DROP IT in 0ms!
       const fingerprint = getDealFingerprint(rawText, msg.media);
-      if (fingerprint && fingerprint.length >= 4) {
+      if (!skipDedup && fingerprint && fingerprint.length >= 4) {
         if (inFlightClaims.has(fingerprint)) {
           console.log(`⏩ Skipped: Duplicate deal already in-flight from another channel.`);
           logEvent('Skipped: Concurrent cross-channel duplicate (in-flight)', channelTitle, rawText);
@@ -755,7 +769,7 @@ async function main() {
       // 2b. FAST TITLE & SEMANTIC DEDUPLICATION:
       // Identifies and drops duplicate deals across channels from normalized title / product name
       const normTitle = normalizeDealTitle(rawText);
-      if (normTitle && normTitle.length >= 6) {
+      if (!skipDedup && normTitle && normTitle.length >= 6) {
         const titleKey = 'title_' + normTitle.replace(/\s+/g, '');
 
         if (inFlightClaims.has(titleKey)) {
@@ -845,16 +859,7 @@ async function main() {
       }
 
       // 4. Channel-specific store rule:
-      // DealsPing & LootPing: ONLY non-Amazon deals (Flipkart, Myntra, Ajio, Shopsy). Skip all Amazon deals!
-      const isLootPing = (chatUsername === 'lootping') ||
-                         (channelTitle && /lootping/i.test(channelTitle)) ||
-                         chatIdStr === '1175095956' ||
-                         rawChatId === '-1001175095956' ||
-                         rawPeerId === '1175095956';
-      const channelRule = config.channel_rules?.[`@${chatUsername}`] ||
-                          config.channel_rules?.[chatUsername] ||
-                          (isDealsPing ? config.channel_rules?.['@DealPing'] : null) ||
-                          (isLootPing ? config.channel_rules?.['@lootping'] : null);
+      // DealsPing, EarnKaro, ExtraPe: ONLY non-Amazon deals. Skip all Amazon deals!
       const isNonAmazonOnly = Boolean(config.pause_amazon_deals) || isDealsPing || Boolean(channelRule?.non_amazon_only);
 
       if (isNonAmazonOnly && validDeals.some(l => l.store === 'amazon')) {
@@ -877,15 +882,17 @@ async function main() {
       }
 
       // 7. Deduplication check by canonical product ID (short-term cross-channel dedup)
-      for (const link of validDeals) {
-        const dealId = link.id;
-        if (!dealId) continue;
+      if (!skipDedup) {
+        for (const link of validDeals) {
+          const dealId = link.id;
+          if (!dealId) continue;
 
-        if (isDedupActive(dealId) || inFlightClaims.has(dealId)) {
-          const minsAgo = dedupCache[dealId] ? Math.round((Date.now() - dedupCache[dealId]) / 60000) : 0;
-          console.log(`⏩ Skipped: Duplicate canonical product "${dealId}" posted ${minsAgo}m ago.`);
-          logEvent(`Skipped: Duplicate canonical product (${minsAgo}m ago)`, channelTitle, rawText);
-          return;
+          if (isDedupActive(dealId) || inFlightClaims.has(dealId)) {
+            const minsAgo = dedupCache[dealId] ? Math.round((Date.now() - dedupCache[dealId]) / 60000) : 0;
+            console.log(`⏩ Skipped: Duplicate canonical product "${dealId}" posted ${minsAgo}m ago.`);
+            logEvent(`Skipped: Duplicate canonical product (${minsAgo}m ago)`, channelTitle, rawText);
+            return;
+          }
         }
       }
 

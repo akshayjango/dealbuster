@@ -14,13 +14,16 @@
   "custom_footer": "",
   "channel_rules": {
     "@DealPing": {
-      "non_amazon_only": true
+      "non_amazon_only": true,
+      "skip_dedup": true
     },
     "@realearnkaro": {
-      "non_amazon_only": true
+      "non_amazon_only": true,
+      "skip_dedup": true
     },
     "@extrape": {
-      "non_amazon_only": true
+      "non_amazon_only": true,
+      "skip_dedup": true
     }
   },
   "remove_competitor_mentions": true,
