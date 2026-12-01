@@ -665,28 +665,15 @@ export async function convertDealUrl(rawUrl, options = {}) {
   // Always use canonical ID if found; fallback to cleaned store URL
   const canonicalId = canonical?.id || `${store}_${cleanUrl}`;
 
-  // 5. Convert link: CueLinks is default converter for Shopsy; EarnKaro for Flipkart/Myntra/Ajio
+  // 5. Convert link: CueLinks for Meesho; EarnKaro for Flipkart/Myntra/Ajio/Shopsy
   const cuelinksPubId = options.cuelinksPubId || '268568';
   let cuelink = null;
   let ekaroLink = null;
 
-  if (store === 'shopsy') {
-    // Shopsy: CueLinks is the default converter (generates clnk.in short link)
-    cuelink = await convertToCueLinks(cleanUrl, options);
-    if (!cuelink && cleanUrl !== rawUrl) {
-      cuelink = await convertToCueLinks(rawUrl, options);
-    }
-    // Fallback to EarnKaro if CueLinks fails
-    if (!cuelink) {
-      ekaroLink = await convertToEarnKaro(cleanUrl, earnkaroToken);
-      if (!ekaroLink && cleanUrl !== rawUrl) {
-        ekaroLink = await convertToEarnKaro(rawUrl, earnkaroToken);
-      }
-    }
-  } else if (store === 'meesho') {
+  if (store === 'meesho') {
     cuelink = await convertToCueLinks(cleanUrl, options) || buildCueLinksUrl(cleanUrl, cuelinksPubId);
   } else {
-    // Flipkart, Myntra, Ajio (until user switches them to CueLinks)
+    // Flipkart, Myntra, Ajio, Shopsy
     ekaroLink = await convertToEarnKaro(cleanUrl, earnkaroToken);
     if (!ekaroLink && cleanWebUrl !== cleanUrl) {
       ekaroLink = await convertToEarnKaro(cleanWebUrl, earnkaroToken);
@@ -696,10 +683,10 @@ export async function convertDealUrl(rawUrl, options = {}) {
     }
   }
 
-  const finalAffiliateUrl = (store === 'shopsy')
-    ? (cuelink || ekaroLink || buildCueLinksUrl(cleanUrl, cuelinksPubId))
-    : (store === 'meesho'
-      ? (cuelink || buildCueLinksUrl(cleanUrl, cuelinksPubId))
+  const finalAffiliateUrl = (store === 'meesho')
+    ? (cuelink || buildCueLinksUrl(cleanUrl, cuelinksPubId))
+    : (store === 'shopsy'
+      ? (ekaroLink || buildCueLinksUrl(cleanUrl, cuelinksPubId))
       : ekaroLink);
 
   return {

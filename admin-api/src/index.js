@@ -3341,30 +3341,17 @@ async function cronSyncAndPublishNonAmazonDeals(env, force = false) {
         continue;
       }
 
-      // Convert link: CueLinks is default for Shopsy (clnk.in short link); EarnKaro is default for other stores
+      // Convert link: EarnKaro is default for non-Amazon stores (with CueLinks fallback)
       const isShopsy = isShopsyDeal(deal) || /shopsy\.in|bitli\.in/i.test(deal.link || '');
       let finalAffiliateLink = null;
       let cleanedTitle = deal.title || '';
       let cleanedDescription = null;
 
-      if (isShopsy) {
-        const cueRes = await convertToCueLink(deal.link, deal.title || '', env, deal.title || '', null, { shorten: true });
-        if (cueRes && cueRes.link) {
-          finalAffiliateLink = cueRes.link;
-          if (cueRes.description) cleanedDescription = cueRes.description;
-        } else {
-          finalAffiliateLink = await convertToEarnKaroLink(deal.link, env);
-        }
-        if (!finalAffiliateLink) {
-          finalAffiliateLink = buildManualCueLink(deal.link, env);
-        }
-      } else {
-        const ekaroLink = await convertToEarnKaroLink(deal.link, env);
-        const { link: cueLink, title: cTitle, description: cDesc } =
-          await convertToCueLink(deal.link, deal.title || '', env, deal.title || '');
-        finalAffiliateLink = ekaroLink || cueLink;
-        if (cDesc) cleanedDescription = cDesc;
-      }
+      const ekaroLink = await convertToEarnKaroLink(deal.link, env);
+      const { link: cueLink, title: cTitle, description: cDesc } =
+        await convertToCueLink(deal.link, deal.title || '', env, deal.title || '');
+      finalAffiliateLink = ekaroLink || cueLink;
+      if (cDesc) cleanedDescription = cDesc;
 
       // Exclude DealsSpy Ajio deals from site; route to Telegram bot prompt with converted link
       const isDealspyAjio = deal.source === 'dealspy' && isAjioDeal(deal);
@@ -8231,22 +8218,13 @@ async function handleTelegramWebhook(request, env) {
         placeholders.push({ placeholder, replacement: `<a href="${escHtml(taggedUrl)}">👉 Check Now</a>` });
       }
     } else {
-      // Non-Amazon multi-link: convert all (CueLinks default for Shopsy, EarnKaro for others)
+      // Non-Amazon multi-link: convert all via EarnKaro (with CueLinks fallback)
       for (let i = 0; i < allUrls.length; i++) {
         const rawUrl = allUrls[i];
-        let convertedUrl = null;
-        const isShopsy = /shopsy\.in|bitli\.in/i.test(rawUrl);
-        if (isShopsy) {
-          convertedUrl = await shortenWithCueLinks(rawUrl, env);
-          if (!convertedUrl || convertedUrl === rawUrl) {
-            convertedUrl = await convertToEarnKaroLink(rawUrl, env);
-          }
-        } else {
-          convertedUrl = await convertToEarnKaroLink(rawUrl, env);
-          if (!convertedUrl) {
-            const canonical = await resolveCanonicalProductUrl(rawUrl);
-            convertedUrl = await convertToEarnKaroLink(canonical, env);
-          }
+        let convertedUrl = await convertToEarnKaroLink(rawUrl, env);
+        if (!convertedUrl) {
+          const canonical = await resolveCanonicalProductUrl(rawUrl);
+          convertedUrl = await convertToEarnKaroLink(canonical, env);
         }
         if (!convertedUrl) {
           convertedUrl = buildManualCueLink(rawUrl, env);
@@ -8330,42 +8308,22 @@ async function handleTelegramWebhook(request, env) {
       store = detectStoreFromUrl(canonicalUrl);
       storeName = formatStoreName(store);
 
-      if (store === 'shopsy') {
-        // CueLinks is default converter for Shopsy links (returns clnk.in short link)
+      try {
+        const ekLink = await convertToEarnKaroLink(canonicalUrl, env);
+        if (ekLink) finalAffiliateUrl = ekLink;
+      } catch (e) {
+        console.error('EarnKaro conversion failed in bot:', e.message);
+      }
+
+      if (!finalAffiliateUrl && text.length > rawUrl.length) {
         try {
-          finalAffiliateUrl = await shortenWithCueLinks(canonicalUrl, env);
-        } catch (e) {
-          console.error('CueLinks shortening failed in bot:', e.message);
-        }
+          const ekText = await convertToEarnKaro(rawUrl, env);
+          if (ekText && ekText.startsWith('http')) finalAffiliateUrl = ekText;
+        } catch {}
+      }
 
-        if (!finalAffiliateUrl) {
-          try {
-            const ekLink = await convertToEarnKaroLink(canonicalUrl, env);
-            if (ekLink) finalAffiliateUrl = ekLink;
-          } catch {}
-        }
-
-        if (!finalAffiliateUrl) {
-          finalAffiliateUrl = buildManualCueLink(canonicalUrl, env);
-        }
-      } else {
-        try {
-          const ekLink = await convertToEarnKaroLink(canonicalUrl, env);
-          if (ekLink) finalAffiliateUrl = ekLink;
-        } catch (e) {
-          console.error('EarnKaro conversion failed in bot:', e.message);
-        }
-
-        if (!finalAffiliateUrl && text.length > rawUrl.length) {
-          try {
-            const ekText = await convertToEarnKaro(rawUrl, env);
-            if (ekText && ekText.startsWith('http')) finalAffiliateUrl = ekText;
-          } catch {}
-        }
-
-        if (!finalAffiliateUrl) {
-          finalAffiliateUrl = buildManualCueLink(canonicalUrl, env);
-        }
+      if (!finalAffiliateUrl) {
+        finalAffiliateUrl = buildManualCueLink(canonicalUrl, env);
       }
     }
 
@@ -8970,11 +8928,10 @@ export default {
             finalUrl = await resolveCanonicalProductUrl(finalUrl || shortUrl);
             let scrapeUrl = finalUrl;
 
-            const isShopsy = /shopsy\.in|bitli\.in/i.test(finalUrl || shortUrl);
             let ekaroLink = null;
             let cuelink = null;
 
-            if (isShopsy || converter === 'cuelinks') {
+            if (converter === 'cuelinks') {
               try {
                 cuelink = await shortenWithCueLinks(finalUrl, env);
               } catch (e) {
@@ -8999,7 +8956,7 @@ export default {
             }
 
             if (!resp || !resp.ok) {
-              const convertedLink = (isShopsy ? cuelink : ekaroLink) || cuelink || ekaroLink;
+              const convertedLink = (converter === 'cuelinks' ? (cuelink || ekaroLink) : (ekaroLink || cuelink));
               if (convertedLink) {
                 return json({
                   title: '',
@@ -9011,7 +8968,7 @@ export default {
                   link: convertedLink,
                   ekaroLink: convertedLink,
                   asin: '',
-                  fetchWarning: `Proxy fetch returned HTTP ${resp ? resp.status : 'timeout/error'}. Affiliate link converted successfully (${isShopsy ? 'CueLinks' : 'EarnKaro'}) — please enter product details and upload image manually.`
+                  fetchWarning: `Proxy fetch returned HTTP ${resp ? resp.status : 'timeout/error'}. Affiliate link converted successfully (${converter === 'cuelinks' && cuelink ? 'CueLinks' : 'EarnKaro'}) — please enter product details and upload image manually.`
                 });
               }
               return json({ error: `Proxy fetch failed for external link (HTTP ${resp ? resp.status : 'unknown'})` }, 502);
@@ -9261,9 +9218,7 @@ export default {
             const fallbackCue = `https://linksredirect.com/?pub_id=${pubId}&subid=dealbuster&url=${encodeURIComponent(finalUrl)}`;
             const finalCue = cuelink || fallbackCue;
             let affiliateUrl = '';
-            if (isShopsy) {
-              affiliateUrl = finalCue;
-            } else if (converter === 'earnkaro' && ekaroLink) {
+            if (converter === 'earnkaro' && ekaroLink) {
               affiliateUrl = ekaroLink;
             } else {
               affiliateUrl = finalCue;
@@ -9276,7 +9231,7 @@ export default {
               image,
               category,
               link: affiliateUrl,
-              ekaroLink: isShopsy ? finalCue : (ekaroLink || null),
+              ekaroLink: ekaroLink || null,
               asin: "",
               rating,
               reviewCount,
@@ -9406,19 +9361,6 @@ export default {
           targetUrl = b.url || '';
         }
         if (!targetUrl) return json({ error: 'Missing url parameter' }, 400);
-
-        const isShopsy = /shopsy\.in|bitli\.in/i.test(targetUrl);
-        if (isShopsy) {
-          try {
-            const cleanForCue = await resolveCanonicalProductUrl(targetUrl);
-            const cueLink = await shortenWithCueLinks(cleanForCue || targetUrl, env);
-            if (cueLink) {
-              return json({ success: true, link: cueLink, store: 'shopsy', cueLink: true });
-            }
-          } catch (e) {
-            console.error('convert-cuelink for shopsy failed in convert-earnkaro:', e.message);
-          }
-        }
 
         try {
           const ekaroLink = await convertToEarnKaroLink(targetUrl, env);
