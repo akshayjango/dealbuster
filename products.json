@@ -19,7 +19,9 @@
     "order": 0,
     "addedAt": "2026-12-01T17:16:23.804Z",
     "originalPrice": "₹324",
-    "lastChecked": 1796145423462
+    "lastChecked": 1796145423462,
+    "lastBadgeCheck": 1796145835702,
+    "lowStock": true
   },
   {
     "id": "dp_1796145337069_0",
@@ -30,7 +32,7 @@
     "disc": "-80%",
     "image": "https://m.media-amazon.com/images/I/51hMs+TkDdL._SL500_.jpg",
     "link": "https://www.amazon.in/dp/B0CH82WJT9?tag=dbiwb-21",
-    "category": "Health",
+    "category": "Fashion",
     "highlights": [
       "Great deal on Amazon"
     ],
@@ -41,7 +43,12 @@
     "addedAt": "2026-12-01T17:15:37.069Z",
     "originalPrice": "₹320",
     "source": "dealsping",
-    "lastChecked": 1796145337276
+    "lastChecked": 1796145337276,
+    "lastBadgeCheck": 1796145835702,
+    "hidden": true,
+    "dead": "2026-12-01T17:23:57.567Z",
+    "rating": 2.8,
+    "reviewCount": null
   },
   {
     "id": "1796145097316",
@@ -669,7 +676,7 @@
     "addedAt": "2026-12-01T16:05:53.091Z",
     "originalPrice": "₹1,549",
     "lastChecked": 1796141153715,
-    "lastBadgeCheck": 1796141336730,
+    "lastBadgeCheck": 1796145846646,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -722,7 +729,7 @@
     "order": 27,
     "addedAt": "2026-12-01T16:01:36.237Z",
     "originalPrice": "₹1,154",
-    "lastBadgeCheck": 1796141336730,
+    "lastBadgeCheck": 1796145848396,
     "rating": 3.9,
     "reviewCount": null,
     "lastChecked": 1796142150428
@@ -2486,7 +2493,7 @@
     "addedAt": "2026-12-01T13:16:44.913Z",
     "originalPrice": "₹1,862",
     "lastChecked": 1796131048021,
-    "lastBadgeCheck": 1796141339142,
+    "lastBadgeCheck": 1796145848396,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -2511,7 +2518,7 @@
     "addedAt": "2026-12-01T13:16:42.417Z",
     "originalPrice": "₹3,747",
     "lastChecked": 1796131048021,
-    "lastBadgeCheck": 1796141339142,
+    "lastBadgeCheck": 1796145848396,
     "rating": 4.4,
     "reviewCount": null
   },
@@ -2536,7 +2543,7 @@
     "addedAt": "2026-12-01T13:16:40.603Z",
     "originalPrice": "₹759",
     "lastChecked": 1796131048021,
-    "lastBadgeCheck": 1796141339142,
+    "lastBadgeCheck": 1796145848396,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -6278,7 +6285,7 @@
     "addedAt": "2026-12-01T09:05:35.626Z",
     "originalPrice": "₹1,199",
     "lastChecked": 1796145751368,
-    "lastBadgeCheck": 1796140453158,
+    "lastBadgeCheck": 1796145842829,
     "rating": 3.6,
     "reviewCount": null,
     "priceHistory": [
@@ -6483,7 +6490,7 @@
     "addedAt": "2026-12-01T09:00:52.672Z",
     "originalPrice": "₹1,390",
     "source": "dealsping",
-    "lastBadgeCheck": 1796140454909
+    "lastBadgeCheck": 1796145844835
   },
   {
     "id": "dp_1796115652672_3",
@@ -6561,7 +6568,7 @@
     "addedAt": "2026-12-01T09:00:52.672Z",
     "originalPrice": "₹329",
     "source": "dealsping",
-    "lastBadgeCheck": 1796140456825
+    "lastBadgeCheck": 1796145844835
   },
   {
     "id": "1796115441189",
@@ -8066,10 +8073,9 @@
     "addedAt": "2026-12-01T07:31:21.092Z",
     "originalPrice": "₹375",
     "lastChecked": 1796138555418,
-    "lastBadgeCheck": 1796140451334,
+    "lastBadgeCheck": 1796145840976,
     "rating": 4.7,
-    "reviewCount": null,
-    "lowStock": true
+    "reviewCount": null
   },
   {
     "id": "ifs_1796110267027_1",
@@ -10079,7 +10085,7 @@
     "addedAt": "2026-12-01T05:46:02.230Z",
     "originalPrice": "₹437",
     "lastChecked": 1796145752107,
-    "lastBadgeCheck": 1796140454909,
+    "lastBadgeCheck": 1796145844835,
     "rating": 5,
     "reviewCount": null
   },
@@ -12886,7 +12892,7 @@
     "addedAt": "2026-11-30T19:46:40.288Z",
     "originalPrice": "₹499",
     "lastChecked": 1796136752968,
-    "lastBadgeCheck": 1796141343304,
+    "lastBadgeCheck": 1796145852159,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -14514,9 +14520,10 @@
     "addedAt": "2026-11-30T18:15:55.282Z",
     "originalPrice": "₹399",
     "lastChecked": 1796145153682,
-    "lastBadgeCheck": 1796140454909,
+    "lastBadgeCheck": 1796145844835,
     "rating": 4,
-    "reviewCount": null
+    "reviewCount": null,
+    "lowStock": true
   },
   {
     "id": "amzdeal_1796062135121_0",
@@ -15269,7 +15276,7 @@
     "addedAt": "2026-11-30T16:46:03.356Z",
     "originalPrice": "₹724",
     "lastChecked": 1796136751177,
-    "lastBadgeCheck": 1796140447677,
+    "lastBadgeCheck": 1796145837567,
     "rating": 5,
     "reviewCount": null
   },
@@ -15697,10 +15704,9 @@
     "addedAt": "2026-11-30T15:51:21.669Z",
     "originalPrice": "₹2,399",
     "lastChecked": 1796145153370,
-    "lastBadgeCheck": 1796141341089,
+    "lastBadgeCheck": 1796145850221,
     "rating": 3.8,
-    "reviewCount": null,
-    "lowStock": true
+    "reviewCount": null
   },
   {
     "id": "fkm_1796053580729_1",
@@ -15747,7 +15753,7 @@
     "addedAt": "2026-11-30T15:46:18.834Z",
     "originalPrice": "₹959",
     "lastChecked": 1796145153370,
-    "lastBadgeCheck": 1796141345557,
+    "lastBadgeCheck": 1796145853863,
     "rating": 3.6,
     "reviewCount": null
   },
@@ -15772,7 +15778,7 @@
     "addedAt": "2026-11-30T15:46:05.419Z",
     "originalPrice": "₹2,274",
     "lastChecked": 1796145153370,
-    "lastBadgeCheck": 1796141347731,
+    "lastBadgeCheck": 1796145855707,
     "rating": 5,
     "reviewCount": null
   },
@@ -16560,7 +16566,7 @@
     "addedAt": "2026-11-30T14:21:02.310Z",
     "originalPrice": "₹1,664",
     "lastChecked": 1796136752014,
-    "lastBadgeCheck": 1796140449475,
+    "lastBadgeCheck": 1796145839200,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -18993,7 +18999,7 @@
     "originalPrice": "₹1,602",
     "source": "dealsping",
     "lastChecked": 1796142152649,
-    "lastBadgeCheck": 1796140454909,
+    "lastBadgeCheck": 1796145844835,
     "rating": 4,
     "reviewCount": null
   },
@@ -20155,7 +20161,7 @@
     "addedAt": "2026-11-30T10:16:57.301Z",
     "originalPrice": "₹666",
     "lastChecked": 1796136750694,
-    "lastBadgeCheck": 1796141343304
+    "lastBadgeCheck": 1796145852159
   },
   {
     "id": "ot_1796033804916_0",
@@ -20233,7 +20239,7 @@
     "addedAt": "2026-11-30T10:16:32.992Z",
     "originalPrice": "₹759",
     "lastChecked": 1796134952555,
-    "lastBadgeCheck": 1796141347731,
+    "lastBadgeCheck": 1796145855707,
     "rating": 4,
     "reviewCount": null
   },
@@ -20582,7 +20588,7 @@
     "addedAt": "2026-11-30T10:01:31.726Z",
     "originalPrice": "₹777",
     "lastChecked": 1796133156455,
-    "lastBadgeCheck": 1796140456825
+    "lastBadgeCheck": 1796145846646
   },
   {
     "id": "ifs_1796032878174_0",
@@ -22269,7 +22275,7 @@
     "addedAt": "2026-11-30T08:51:03.884Z",
     "originalPrice": "₹1,924",
     "lastChecked": 1796145152369,
-    "lastBadgeCheck": 1796141341089,
+    "lastBadgeCheck": 1796145850221,
     "rating": 3.8,
     "reviewCount": null,
     "lowStock": true
@@ -22295,7 +22301,7 @@
     "addedAt": "2026-11-30T08:46:25.473Z",
     "originalPrice": "₹660",
     "lastChecked": 1796143953195,
-    "lastBadgeCheck": 1796141345557,
+    "lastBadgeCheck": 1796145853863,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -23644,7 +23650,7 @@
     "addedAt": "2026-11-30T07:21:13.232Z",
     "originalPrice": "₹377",
     "lastChecked": 1796134952263,
-    "lastBadgeCheck": 1796140456825,
+    "lastBadgeCheck": 1796145846646,
     "rating": 4.2,
     "reviewCount": null
   },
@@ -23729,7 +23735,7 @@
     "addedAt": "2026-11-30T07:17:08.367Z",
     "originalPrice": "₹3,199",
     "lastChecked": 1796133153976,
-    "lastBadgeCheck": 1796140456825
+    "lastBadgeCheck": 1796145846646
   },
   {
     "id": "fkm_1796023000962_2",
@@ -23778,7 +23784,7 @@
     "addedAt": "2026-11-30T07:16:39.181Z",
     "originalPrice": "₹899",
     "lastChecked": 1796133156870,
-    "lastBadgeCheck": 1796141341089,
+    "lastBadgeCheck": 1796145850221,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -23803,7 +23809,7 @@
     "addedAt": "2026-11-30T07:16:37.491Z",
     "originalPrice": "₹999",
     "lastChecked": 1796133156870,
-    "lastBadgeCheck": 1796141341089,
+    "lastBadgeCheck": 1796145850221,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -23828,7 +23834,7 @@
     "addedAt": "2026-11-30T07:16:17.197Z",
     "originalPrice": "₹335",
     "lastChecked": 1796134951448,
-    "lastBadgeCheck": 1796141343304,
+    "lastBadgeCheck": 1796145852159,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -23933,7 +23939,7 @@
     "addedAt": "2026-11-30T07:16:06.129Z",
     "originalPrice": "₹384",
     "lastChecked": 1796133156870,
-    "lastBadgeCheck": 1796141345557,
+    "lastBadgeCheck": 1796145853863,
     "rating": 4.2,
     "reviewCount": null
   },
@@ -26686,7 +26692,7 @@
     "addedAt": "2026-11-30T04:31:12.454Z",
     "originalPrice": "₹100",
     "lastChecked": 1796131351008,
-    "lastBadgeCheck": 1796141345557,
+    "lastBadgeCheck": 1796145853863,
     "rating": 4.3,
     "reviewCount": null
   },
@@ -26867,7 +26873,7 @@
     "addedAt": "2026-11-30T04:16:01.377Z",
     "originalPrice": "₹472",
     "lastChecked": 1796145753455,
-    "lastBadgeCheck": 1796140447677,
+    "lastBadgeCheck": 1796145837567,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -27832,7 +27838,7 @@
     "addedAt": "2026-11-30T03:20:42.572Z",
     "originalPrice": "₹703",
     "lastChecked": 1796143950179,
-    "lastBadgeCheck": 1796141347731,
+    "lastBadgeCheck": 1796145855707,
     "rating": 4.1,
     "reviewCount": null,
     "priceHistory": [
@@ -28846,10 +28852,9 @@
     "addedAt": "2026-11-29T19:51:09.148Z",
     "originalPrice": "₹4,700",
     "lastChecked": 1796142153036,
-    "lastBadgeCheck": 1796140456825,
+    "lastBadgeCheck": 1796145846646,
     "rating": 4.2,
-    "reviewCount": null,
-    "lowStock": true
+    "reviewCount": null
   },
   {
     "id": "amzdeal_1795981134851_0",
@@ -29986,7 +29991,7 @@
     "addedAt": "2026-11-29T17:21:03.368Z",
     "originalPrice": "₹870",
     "lastChecked": 1796145152122,
-    "lastBadgeCheck": 1796140451334
+    "lastBadgeCheck": 1796145840976
   },
   {
     "id": "fkm_1795972579970_0",
@@ -30009,10 +30014,9 @@
     "addedAt": "2026-11-29T17:16:19.970Z",
     "originalPrice": "₹2,064",
     "lastChecked": 1796143951972,
-    "lastBadgeCheck": 1796140453158,
+    "lastBadgeCheck": 1796145842829,
     "rating": 4,
-    "reviewCount": null,
-    "lowStock": true
+    "reviewCount": null
   },
   {
     "id": "1795972365076",
@@ -30951,7 +30955,7 @@
     "addedAt": "2026-11-29T16:05:45.046Z",
     "originalPrice": "₹3,070",
     "lastChecked": 1796140351760,
-    "lastBadgeCheck": 1796140447677,
+    "lastBadgeCheck": 1796145837567,
     "rating": 5,
     "reviewCount": null
   },
@@ -30976,7 +30980,7 @@
     "addedAt": "2026-11-29T16:01:25.173Z",
     "originalPrice": "₹2,199",
     "lastChecked": 1796140354170,
-    "lastBadgeCheck": 1796141339142,
+    "lastBadgeCheck": 1796145848396,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -32145,7 +32149,7 @@
     "addedAt": "2026-11-29T13:46:31.220Z",
     "originalPrice": "₹1,499",
     "lastChecked": 1796141556560,
-    "lastBadgeCheck": 1796141347731,
+    "lastBadgeCheck": 1796145855707,
     "priceHistory": [
       {
         "date": "2026-11-29T13:46:31.220Z",
@@ -32155,8 +32159,7 @@
         "date": "2026-11-29T17:45:48.074Z",
         "price": "₹1,350"
       }
-    ],
-    "lowStock": true
+    ]
   },
   {
     "id": "ot_1795959979368_0",
@@ -32423,7 +32426,7 @@
     "addedAt": "2026-11-29T13:30:48.574Z",
     "originalPrice": "₹400",
     "lastChecked": 1796140354749,
-    "lastBadgeCheck": 1796140447677,
+    "lastBadgeCheck": 1796145837567,
     "rating": 5,
     "reviewCount": null
   },
@@ -33423,7 +33426,7 @@
     "addedAt": "2026-11-29T12:16:40.016Z",
     "originalPrice": "₹1,399",
     "lastChecked": 1796131351261,
-    "lastBadgeCheck": 1796140449475,
+    "lastBadgeCheck": 1796145839200,
     "rating": 4.2,
     "reviewCount": null
   },
@@ -38860,10 +38863,9 @@
     "addedAt": "2026-11-29T05:01:59.798Z",
     "originalPrice": "₹219",
     "lastChecked": 1796142151371,
-    "lastBadgeCheck": 1796141341089,
+    "lastBadgeCheck": 1796145850221,
     "rating": 3.9,
-    "reviewCount": null,
-    "lowStock": true
+    "reviewCount": null
   },
   {
     "id": "fkm_1795928515131_1",
@@ -38938,7 +38940,7 @@
     "addedAt": "2026-11-29T05:01:39.844Z",
     "originalPrice": "₹2,011",
     "lastChecked": 1796142153744,
-    "lastBadgeCheck": 1796141343304,
+    "lastBadgeCheck": 1796145852159,
     "rating": 4,
     "reviewCount": null
   },
@@ -38992,10 +38994,11 @@
     "addedAt": "2026-11-29T05:01:39.844Z",
     "originalPrice": "₹420",
     "lastChecked": 1796143952344,
-    "lastBadgeCheck": 1796141347731,
+    "lastBadgeCheck": 1796145855707,
     "couponText": "Apply 40% coupon",
     "rating": 4.2,
-    "reviewCount": null
+    "reviewCount": null,
+    "lowStock": true
   },
   {
     "id": "ot_1795928499844_3",
@@ -40983,7 +40986,7 @@
     "originalPrice": "₹239",
     "source": "dealsanddeals",
     "lastChecked": 1796145151205,
-    "lastBadgeCheck": 1796140449475,
+    "lastBadgeCheck": 1796145839200,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -41073,7 +41076,7 @@
     "addedAt": "2026-11-28T19:00:56.166Z",
     "originalPrice": "₹3,820",
     "lastChecked": 1796130151208,
-    "lastBadgeCheck": 1796140449475,
+    "lastBadgeCheck": 1796145839200,
     "priceHistory": [
       {
         "date": "2026-11-28T19:00:56.166Z",
@@ -41106,8 +41109,8 @@
     "addedAt": "2026-11-28T19:00:56.166Z",
     "originalPrice": "₹2,826",
     "lastChecked": 1796145153370,
-    "lastBadgeCheck": 1796140451334,
-    "rating": 4.4,
+    "lastBadgeCheck": 1796145840976,
+    "rating": 4.3,
     "reviewCount": null,
     "priceHistory": [
       {
@@ -41118,7 +41121,8 @@
         "date": "2026-11-29T04:00:54.046Z",
         "price": "₹2,776"
       }
-    ]
+    ],
+    "lowStock": true
   },
   {
     "id": "fk_1795892113771_0vsvr",
@@ -42721,7 +42725,7 @@
     "addedAt": "2026-11-28T16:30:50.131Z",
     "originalPrice": "₹249",
     "lastChecked": 1796131353131,
-    "lastBadgeCheck": 1796140453158,
+    "lastBadgeCheck": 1796145842829,
     "rating": 4.5,
     "reviewCount": null
   },
@@ -43707,7 +43711,7 @@
     "addedAt": "2026-11-28T15:16:17.392Z",
     "originalPrice": "₹306",
     "lastChecked": 1796142154926,
-    "lastBadgeCheck": 1796141345557
+    "lastBadgeCheck": 1796145853863
   },
   {
     "id": "ot_1795878964044_0",
@@ -44584,7 +44588,7 @@
     "addedAt": "2026-11-28T13:46:29.400Z",
     "originalPrice": "₹154",
     "lastChecked": 1796134952555,
-    "lastBadgeCheck": 1796140445801,
+    "lastBadgeCheck": 1796145835702,
     "rating": 4.3,
     "reviewCount": null
   },
@@ -44609,7 +44613,7 @@
     "addedAt": "2026-11-28T13:46:29.400Z",
     "originalPrice": "₹2,340",
     "lastChecked": 1796134952555,
-    "lastBadgeCheck": 1796140445801,
+    "lastBadgeCheck": 1796145835702,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -44662,9 +44666,10 @@
     "originalPrice": "₹120",
     "source": "dealsping",
     "lastChecked": 1796138553987,
-    "lastBadgeCheck": 1796140447677,
+    "lastBadgeCheck": 1796145837567,
     "rating": 4.2,
-    "reviewCount": null
+    "reviewCount": null,
+    "couponText": "Apply 2% coupon"
   },
   {
     "id": "dp_1795873546311_1",
@@ -46257,7 +46262,7 @@
     "addedAt": "2026-11-28T12:16:24.477Z",
     "originalPrice": "₹1,605",
     "lastChecked": 1796145753160,
-    "lastBadgeCheck": 1796140449475,
+    "lastBadgeCheck": 1796145839200,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -47363,7 +47368,7 @@
     "addedAt": "2026-11-28T11:05:51.671Z",
     "originalPrice": "₹7,587",
     "lastChecked": 1796124150504,
-    "lastBadgeCheck": 1796140451334,
+    "lastBadgeCheck": 1796145840976,
     "rating": 4.4,
     "reviewCount": null
   },
@@ -47414,7 +47419,7 @@
     "addedAt": "2026-11-28T11:02:02.743Z",
     "originalPrice": "₹1,549",
     "lastChecked": 1796138559366,
-    "lastBadgeCheck": 1796140451334,
+    "lastBadgeCheck": 1796145840976,
     "rating": 4,
     "reviewCount": null
   },
@@ -47548,7 +47553,7 @@
     "addedAt": "2026-11-28T10:56:07.333Z",
     "originalPrice": "₹1,211",
     "lastChecked": 1796141550487,
-    "lastBadgeCheck": 1796140453158,
+    "lastBadgeCheck": 1796145842829,
     "rating": 4,
     "reviewCount": null
   },
@@ -47688,7 +47693,7 @@
     "addedAt": "2026-11-28T10:55:44.621Z",
     "originalPrice": "₹1,318",
     "lastChecked": 1796138558777,
-    "lastBadgeCheck": 1796140453158,
+    "lastBadgeCheck": 1796145842829,
     "rating": 4,
     "reviewCount": null
   },
@@ -49793,7 +49798,7 @@
     "addedAt": "2026-12-01T13:16:28.525Z",
     "originalPrice": "₹2,099",
     "lastChecked": 1796130989045,
-    "lastBadgeCheck": 1796141343304,
+    "lastBadgeCheck": 1796145852159,
     "dead": "2026-12-01T13:24:01.824Z",
     "rating": 3.2,
     "reviewCount": null
@@ -50784,7 +50789,7 @@
     "addedAt": "2026-11-30T19:16:40.217Z",
     "originalPrice": "₹2,145",
     "lastChecked": 1796066238818,
-    "lastBadgeCheck": 1796140445801,
+    "lastBadgeCheck": 1796145835702,
     "dead": "2026-11-30T19:23:56.715Z",
     "rating": 3,
     "reviewCount": null
