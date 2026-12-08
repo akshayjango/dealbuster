@@ -972,8 +972,12 @@ async function fetchWithProxy(targetUrl, options = {}, timeoutMs = 20000, env = 
   const isIfs = targetUrl.includes('indiafreestuff.in');
   const isDealsPing = targetUrl.includes('dealsping.in');
 
-  const decodoKeysStr = env.DECODO_API_KEYS || env.DECODO_API_KEY || '';
-  const decodoKeys = decodoKeysStr.split(',').map(k => k.trim()).filter(Boolean);
+  const decodoKeys = [...new Set(
+    [env.DECODO_API_KEYS, env.DECODO_API_KEY]
+      .filter(Boolean)
+      .flatMap(s => s.split(',').map(k => k.trim()))
+      .filter(Boolean)
+  )];
 
   if (isIfs && decodoKeys.length > 0) {
     const startIdx = Math.floor(Math.random() * decodoKeys.length);
@@ -992,9 +996,8 @@ async function fetchWithProxy(targetUrl, options = {}, timeoutMs = 20000, env = 
           body: payload
         }, Math.max(timeoutMs, 25000));
 
-        const isQuotaErr = res.status === 401 || res.status === 403 || res.status === 429;
-        if (isQuotaErr) {
-          console.log(`Decodo key index ${idx} quota/auth status ${res.status}. Rotating to next key...`);
+        if (!res.ok) {
+          console.log(`Decodo key index ${idx} returned status ${res.status}. Rotating to next key...`);
           continue;
         }
 
