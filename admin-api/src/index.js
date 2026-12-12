@@ -103,8 +103,9 @@ async function handleSearch(query, env) {
 
   const items = (data.searchResult?.items || []).map(item => {
     const listing = item.offersV2?.listings?.[0];
-    const price = listing?.price?.amount || 0;
-    const mrp = listing?.dealDetails?.originalPrice?.amount || price;
+    const { amount: rawPrice, mrp: rawMrp } = extractCreatorsPrice(listing);
+    const price = rawPrice || 0;
+    const mrp = rawMrp && rawMrp >= price ? rawMrp : price;
     const disc = price && mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
     return {
       asin: item.asin, title: decodeHtmlEntities(item.itemInfo?.title?.displayValue || ''),
@@ -4897,6 +4898,17 @@ function parsePrice(str) {
   return n > 0 ? Math.round(n) : null;
 }
 
+/** Extract price and MRP from Creators API v1 offersV2 listing (handles both money.amount and legacy amount). */
+function extractCreatorsPrice(listing, fallbackMrp = null) {
+  const amount = listing?.price?.money?.amount ?? listing?.price?.amount ?? null;
+  const mrp = listing?.price?.savingBasis?.money?.amount
+    ?? listing?.price?.savingBasis?.amount
+    ?? listing?.dealDetails?.originalPrice?.amount
+    ?? fallbackMrp
+    ?? amount;
+  return { amount, mrp };
+}
+
 // Our own price-history tracker — no external API (Keepa is a paid product
 // with real token limits; we already fetch prices ourselves via the Creators
 // API and DR feed, this just stops throwing that data away). Only appends
@@ -4992,13 +5004,12 @@ async function enrichAndVerifyNewAmazonDeals(newDeals, env) {
         }
 
         // Live price verify: ensure live checkout price matches aggregator price
-        const amPrice = listing?.price?.amount;
+        const dbPrice = parsePrice(p.price);
+        const dbMrp = parsePrice(p.mrp);
+        const { amount: amPrice, mrp: rawAmMrp } = extractCreatorsPrice(listing, dbMrp || dbPrice);
         if (amPrice && amPrice > 0) {
           p._verifiedByAmazon = true;
-          const dbPrice = parsePrice(p.price);
-          const dbMrp = parsePrice(p.mrp);
-          let amMrp = listing?.dealDetails?.originalPrice?.amount || listing?.price?.savingBasis?.amount || dbMrp || dbPrice || amPrice;
-          if (amMrp < amPrice) amMrp = amPrice;
+          let amMrp = rawAmMrp && rawAmMrp >= amPrice ? rawAmMrp : amPrice;
           if (isValidDealPrice(amPrice, amMrp)) {
             const newDisc = amPrice && amMrp && amMrp > amPrice ? Math.round((1 - amPrice / amMrp) * 100) : 0;
             p.price = '₹' + Math.round(amPrice).toLocaleString('en-IN');
@@ -5047,7 +5058,7 @@ async function checkAndCleanDeals(env, options = {}) {
     const now = Date.now();
 
     try {
-      const resp = await fetchWithTimeout('https://creatorsapi.amazon/catalog/v1/getItems', {
+      const reqInit = {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'x-marketplace': 'www.amazon.in' },
         body: JSON.stringify({
@@ -5055,7 +5066,12 @@ async function checkAndCleanDeals(env, options = {}) {
           partnerTag: getWebTag(env),
           resources: ['itemInfo.title','offersV2.listings.price','offersV2.listings.availability','offersV2.listings.dealDetails','images.primary.large'],
         }),
-      });
+      };
+      let resp = await fetchWithTimeout('https://creatorsapi.amazon/catalog/v1/getItems', reqInit);
+      if (resp.status === 429 || resp.status === 503) {
+        await new Promise(r => setTimeout(r, 1500));
+        resp = await fetchWithTimeout('https://creatorsapi.amazon/catalog/v1/getItems', reqInit);
+      }
       if (!resp.ok) {
         console.error(`GetItems chunk ${i} HTTP ${resp.status}`);
         continue;
@@ -5130,8 +5146,8 @@ async function checkAndCleanDeals(env, options = {}) {
         }
 
         // No price from API — don't overwrite with NaN, skip price update
-        const amPrice = listing?.price?.amount;
-        if (!amPrice || amPrice <= 0) continue;
+        const { amount: amPrice, mrp: rawAmMrp } = extractCreatorsPrice(listing, parsePrice(p.mrp));
+        if (!amPrice || amPrice < 10 || Math.round(amPrice).toString().length > 7) continue;
 
         const dbPrice = parsePrice(p.price);
         // If this product is a coupon deal, the API base price will be higher than the scraped coupon price.
@@ -5145,11 +5161,10 @@ async function checkAndCleanDeals(env, options = {}) {
           continue;
         }
 
-        let amMrp = listing?.dealDetails?.originalPrice?.amount || listing?.price?.amount || dbPrice || amPrice;
-        if (Math.round(amMrp).toString().length > 7 || Math.round(amPrice).toString().length > 7) {
+        let amMrp = rawAmMrp || amPrice;
+        if (Math.round(amMrp).toString().length > 7 || amMrp < amPrice) {
           amMrp = amPrice;
         }
-        if (!isValidDealPrice(amPrice, amMrp)) continue;
         const newDisc = amPrice && amMrp && amMrp > amPrice ? Math.round((1 - amPrice / amMrp) * 100) : 0;
         const newPriceStr = '₹' + Math.round(amPrice).toLocaleString('en-IN');
         const newMrpStr = '₹' + Math.round(amMrp).toLocaleString('en-IN');
@@ -5198,8 +5213,8 @@ async function checkAndCleanDeals(env, options = {}) {
     } catch (err) {
       console.error(`Chunk ${i} error:`, err.message);
     }
-    if (options.all && i + CHUNK < toCheck.length) {
-      await new Promise(r => setTimeout(r, 1100)); // Respect 1 TPS strictly during deep sweep
+    if (i + CHUNK < toCheck.length) {
+      await new Promise(r => setTimeout(r, 1100)); // Respect 1 TPS strictly
     }
   }
 
