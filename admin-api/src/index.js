@@ -1026,11 +1026,11 @@ async function fetchWithProxy(targetUrl, options = {}, timeoutMs = 20000, env = 
     }
   }
 
-  // 2b. AlterLab Scraper (Primary proxy for DealsPing — bypasses Cloudflare with raw HTML)
+  // 2b. AlterLab Scraper (DealsPing + IndiaFreeStuff — bypasses Cloudflare with raw HTML)
   const alterlabKeysStr = env.ALTERLAB_API_KEYS || env.ALTERLAB_API_KEY || '';
   const alterlabKeys = alterlabKeysStr.split(',').map(k => k.trim()).filter(Boolean);
 
-  if (isDealsPing && alterlabKeys.length > 0) {
+  if ((isDealsPing || isIfs) && alterlabKeys.length > 0) {
     const startIdx = Math.floor(Math.random() * alterlabKeys.length);
     for (let i = 0; i < alterlabKeys.length; i++) {
       const idx = (startIdx + i) % alterlabKeys.length;
@@ -1070,11 +1070,11 @@ async function fetchWithProxy(targetUrl, options = {}, timeoutMs = 20000, env = 
     }
   }
 
-  // 3. Scrape.do Proxy (Dedicated for DealsPing fallback and general lookups — NEVER used for IndiaFreeStuff)
+  // 3. Scrape.do Proxy (General lookups + IndiaFreeStuff / DealsPing fallback)
   const sdKeysStr = env.SCRAPEDO_API_KEYS || env.SCRAPEDO_API_KEY || '';
   const sdKeys = sdKeysStr.split(',').map(k => k.trim()).filter(Boolean);
 
-  if (!isIfs && sdKeys.length > 0) {
+  if (sdKeys.length > 0) {
     const startIdx = Math.floor(Math.random() * sdKeys.length);
     for (let i = 0; i < sdKeys.length; i++) {
       const idx = (startIdx + i) % sdKeys.length;
@@ -1101,8 +1101,8 @@ async function fetchWithProxy(targetUrl, options = {}, timeoutMs = 20000, env = 
     }
   }
 
-  // Fallback for DealsPing to ScraperAPI when Scrape.do is exhausted
-  if (isDealsPing) {
+  // Fallback for DealsPing / IndiaFreeStuff to ScraperAPI when Scrape.do is exhausted
+  if (isDealsPing || isIfs) {
     const saKeysStr = env.SCRAPER_API_KEYS || '';
     const saKeys = saKeysStr.split(',').map(k => k.trim()).filter(Boolean);
     if (saKeys.length > 0) {
@@ -3597,7 +3597,7 @@ function tagAmazonUrl(rawUrl, tag = TAG_WEB) {
 }
 
 async function scrapeAndSyncIndiaFreeStuff(env, limit = 10) {
-  if (!env.DECODO_API_KEYS && !env.DECODO_API_KEY && !env.SCRAPEDO_API_KEYS && !env.SCRAPEDO_API_KEY && !env.CRAWLBASE_API_KEYS && !env.CRAWLBASE_API_KEY && !env.ZENROWS_API_KEYS && !env.ZENROWS_API_KEY && !env.SCRAPER_API_KEYS && !env.SCRAPER_API_URL && !env.SCRAPINGANT_API_KEYS && !env.BRIGHTDATA_API_KEY) {
+  if (!env.DECODO_API_KEYS && !env.DECODO_API_KEY && !env.ALTERLAB_API_KEYS && !env.ALTERLAB_API_KEY && !env.SCRAPEDO_API_KEYS && !env.SCRAPEDO_API_KEY && !env.CRAWLBASE_API_KEYS && !env.CRAWLBASE_API_KEY && !env.ZENROWS_API_KEYS && !env.ZENROWS_API_KEY && !env.SCRAPER_API_KEYS && !env.SCRAPER_API_URL && !env.SCRAPINGANT_API_KEYS && !env.BRIGHTDATA_API_KEY) {
     console.log('IndiaFreeStuff sync skipped: No proxy API configured.');
     return { success: true, count: 0, message: 'IndiaFreeStuff: sync skipped (no proxy API configured)' };
   }
@@ -7654,36 +7654,6 @@ async function postNewDealsToTelegram(env) {
 async function runDealScrapersLocked(env) {
   return withCronLock('cron_radar_dotd', 180, env, async () => {
     try {
-      // DealsPing runs every 10 minutes to conserve proxy credits
-      const lastDpSync = parseInt(await env.KV?.get('dp_last_sync_at') || '0', 10);
-      if (Date.now() - lastDpSync >= 9 * 60 * 1000) {
-        if (env.KV) await env.KV.put('dp_last_sync_at', Date.now().toString());
-        console.log('DealsPing sync start (10-min interval)');
-        const r = await scrapeAndSyncDealsPing(env, 25);
-        console.log('DealsPing sync:', r.message);
-      } else {
-        console.log('DealsPing: 10-min throttle active, skipping this tick');
-      }
-    } catch (e) {
-      console.error('DealsPing sync error:', e.message);
-      await saveSyncError('DealsPing', e.message, env);
-    }
-    try {
-      // IndiaFreeStuff runs every 15 minutes to conserve proxy credits
-      const lastIfsSync = parseInt(await env.KV?.get('ifs_last_sync_at') || '0', 10);
-      if (Date.now() - lastIfsSync >= 14 * 60 * 1000) {
-        if (env.KV) await env.KV.put('ifs_last_sync_at', Date.now().toString());
-        console.log('IndiaFreeStuff sync start (15-min interval)');
-        const r = await scrapeAndSyncIndiaFreeStuff(env, 15);
-        console.log('IndiaFreeStuff sync:', r.message);
-      } else {
-        console.log('IndiaFreeStuff: 15-min throttle active, skipping this tick');
-      }
-    } catch (e) {
-      console.error('IndiaFreeStuff sync error:', e.message);
-      await saveSyncError('IndiaFreeStuff', e.message, env);
-    }
-    try {
       console.log('DealOfTheDayIndia sync start');
       const r = await scrapeAndSyncDealOfTheDayIndia(env, 10);
       console.log('DealOfTheDayIndia sync:', r.message);
@@ -10578,6 +10548,27 @@ export default {
 
       ctx.waitUntil(
         runDealScrapersLocked(env).catch(e => console.error('Deal scrapers cron error:', e.message))
+      );
+    }
+
+    // Dedicated non-overlapping 7-8 min slot for IndiaFreeStuff
+    if (event.cron === '4,11,19,27,34,41,49,57 * * * *') {
+      if (getIstHour() >= 2 && getIstHour() < 7) {
+        console.log('Skipping IndiaFreeStuff during sleep hours (2am-7am IST)');
+        return;
+      }
+      ctx.waitUntil(
+        withCronLock('cron_ifs', 180, env, async () => {
+          try {
+            if (env.KV) await env.KV.put('ifs_last_sync_at', Date.now().toString());
+            console.log('IndiaFreeStuff sync start (7-8 min dedicated cron)');
+            const r = await scrapeAndSyncIndiaFreeStuff(env, 15);
+            console.log('IndiaFreeStuff sync:', r.message);
+          } catch (e) {
+            console.error('IndiaFreeStuff sync error:', e.message);
+            await saveSyncError('IndiaFreeStuff', e.message, env);
+          }
+        })
       );
     }
   },
