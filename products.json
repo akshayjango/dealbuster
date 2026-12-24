@@ -96,12 +96,14 @@
     "lowestPriceText": null,
     "featured": false,
     "hidden": false,
-    "outOfStock": false,
+    "outOfStock": true,
     "order": 3,
     "addedAt": "2026-12-24T14:15:55.272Z",
     "originalPrice": "₹149",
     "lastChecked": 1798121755394,
-    "_verifiedByAmazon": true
+    "_verifiedByAmazon": true,
+    "lastBadgeCheck": 1798122239627,
+    "lowStock": true
   },
   {
     "id": "1798121623616",
@@ -1749,7 +1751,7 @@
     "addedAt": "2026-12-24T12:19:55.946Z",
     "originalPrice": "₹357",
     "lastChecked": 1798122162209,
-    "lastBadgeCheck": 1798118652593,
+    "lastBadgeCheck": 1798122259642,
     "rating": 4,
     "reviewCount": null
   },
@@ -1852,7 +1854,7 @@
     "originalPrice": "₹1,994",
     "lastChecked": 1798122160746,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117754736,
+    "lastBadgeCheck": 1798122239627,
     "lowStock": true,
     "rating": 3.9,
     "reviewCount": null
@@ -2864,7 +2866,7 @@
     "originalPrice": "₹2,499",
     "lastChecked": 1798117959028,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118642357,
+    "lastBadgeCheck": 1798122249035,
     "rating": 4.2,
     "reviewCount": null
   },
@@ -5072,7 +5074,7 @@
     "originalPrice": "₹2,255",
     "lastChecked": 1798117372980,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117756504,
+    "lastBadgeCheck": 1798122241565,
     "rating": 4.4,
     "reviewCount": null,
     "priceHistory": [
@@ -5165,7 +5167,7 @@
     "originalPrice": "₹371",
     "lastChecked": 1798117949405,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117756504,
+    "lastBadgeCheck": 1798122241565,
     "couponText": "Apply 2% coupon",
     "rating": 3.6,
     "reviewCount": null
@@ -5278,7 +5280,7 @@
     "originalPrice": "₹657",
     "lastChecked": 1798117371362,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117758197
+    "lastBadgeCheck": 1798122243355
   },
   {
     "id": "ot_1798101356042_0",
@@ -6344,7 +6346,7 @@
     "addedAt": "2026-12-24T07:50:02.331Z",
     "originalPrice": "₹2,489",
     "lastChecked": 1798122159227,
-    "lastBadgeCheck": 1798118644216,
+    "lastBadgeCheck": 1798122250729,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -6527,7 +6529,7 @@
     "originalPrice": "₹121",
     "lastChecked": 1798122159227,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118645980
+    "lastBadgeCheck": 1798122252525
   },
   {
     "id": "fk_1798098023364_w06lk",
@@ -9186,7 +9188,7 @@
     "addedAt": "2026-12-24T05:35:07.090Z",
     "originalPrice": "₹149",
     "lastChecked": 1798115552685,
-    "lastBadgeCheck": 1798118649261,
+    "lastBadgeCheck": 1798122256032,
     "rating": 4,
     "reviewCount": null
   },
@@ -9336,7 +9338,7 @@
     "originalPrice": "₹1,274",
     "lastChecked": 1798115555473,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118650968,
+    "lastBadgeCheck": 1798122257932,
     "couponText": "Apply 25% coupon",
     "rating": 3.8,
     "reviewCount": null
@@ -9377,11 +9379,9 @@
         "price": "₹1,200"
       }
     ],
-    "lastBadgeCheck": 1798118650968,
+    "lastBadgeCheck": 1798122257932,
     "rating": 4,
-    "reviewCount": null,
-    "lowStock": true,
-    "couponText": "Apply 3% coupon"
+    "reviewCount": null
   },
   {
     "id": "ot_1798090255914_1",
@@ -11296,7 +11296,7 @@
     "originalPrice": "₹99",
     "lastChecked": 1798117963039,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118649261,
+    "lastBadgeCheck": 1798122256032,
     "rating": 4.5,
     "reviewCount": null
   },
@@ -15430,7 +15430,7 @@
     "originalPrice": "₹996",
     "lastChecked": 1798118553856,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117756504,
+    "lastBadgeCheck": 1798122241565,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -16162,7 +16162,7 @@
     "originalPrice": "₹1,199",
     "lastChecked": 1798115556790,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118645980,
+    "lastBadgeCheck": 1798122252525,
     "rating": 3.8,
     "reviewCount": null,
     "priceHistory": [
@@ -17070,7 +17070,7 @@
     "originalPrice": "₹1,499",
     "lastChecked": 1798117366772,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118640667,
+    "lastBadgeCheck": 1798122247331,
     "rating": 4,
     "reviewCount": null,
     "priceHistory": [
@@ -20238,7 +20238,7 @@
     "originalPrice": "₹1,203",
     "lastChecked": 1798116757983,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118640667,
+    "lastBadgeCheck": 1798122247331,
     "lowStock": true,
     "rating": 3.8,
     "reviewCount": null,
@@ -21394,7 +21394,7 @@
     "originalPrice": "₹8,697",
     "lastChecked": 1798119165827,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118647562,
+    "lastBadgeCheck": 1798122254268,
     "rating": 4.5,
     "reviewCount": null
   },
@@ -21651,7 +21651,7 @@
     "originalPrice": "₹2,830",
     "lastChecked": 1798118568636,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117756504,
+    "lastBadgeCheck": 1798122241565,
     "lowStock": true,
     "rating": 4.6,
     "reviewCount": null
@@ -23788,8 +23788,7 @@
         "price": "₹393"
       }
     ],
-    "lastBadgeCheck": 1798118644216,
-    "lowStock": true
+    "lastBadgeCheck": 1798122250729
   },
   {
     "id": "ot_1798015553797_4",
@@ -27104,7 +27103,7 @@
     "originalPrice": "₹492",
     "lastChecked": 1798120364921,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117758197,
+    "lastBadgeCheck": 1798122243355,
     "priceHistory": [
       {
         "date": "2026-12-23T05:46:00.288Z",
@@ -28463,7 +28462,7 @@
     "originalPrice": "₹281",
     "lastChecked": 1798116752630,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118647562,
+    "lastBadgeCheck": 1798122254268,
     "rating": 4.1,
     "reviewCount": null,
     "priceHistory": [
@@ -29314,7 +29313,7 @@
     "addedAt": "2026-12-23T03:05:09.483Z",
     "originalPrice": "₹696",
     "lastChecked": 1798118570085,
-    "lastBadgeCheck": 1798118638697,
+    "lastBadgeCheck": 1798122245182,
     "couponText": "Apply 17% coupon",
     "rating": 3.8,
     "reviewCount": null,
@@ -29558,7 +29557,7 @@
     "originalPrice": "₹463",
     "lastChecked": 1798117371362,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117754736,
+    "lastBadgeCheck": 1798122239627,
     "rating": 3.9,
     "reviewCount": null,
     "lowStock": true
@@ -31251,7 +31250,7 @@
     "addedAt": "2026-12-22T17:57:43.112Z",
     "originalPrice": "₹350",
     "lastChecked": 1798119156476,
-    "lastBadgeCheck": 1798118649261,
+    "lastBadgeCheck": 1798122256032,
     "couponText": "Apply 2% coupon",
     "rating": 5,
     "reviewCount": null
@@ -33526,7 +33525,7 @@
     "source": "dealprix",
     "lastChecked": 1798122164008,
     "dealprixAutoHidden": true,
-    "lastBadgeCheck": 1798118638697,
+    "lastBadgeCheck": 1798122245182,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -33696,7 +33695,7 @@
     "source": "dealprix",
     "lastChecked": 1798122165487,
     "dealprixAutoHidden": true,
-    "lastBadgeCheck": 1798118645980,
+    "lastBadgeCheck": 1798122252525,
     "rating": 4.7,
     "reviewCount": null
   },
@@ -33786,7 +33785,8 @@
     "source": "dealprix",
     "lastChecked": 1798122165487,
     "dealprixAutoHidden": true,
-    "lastBadgeCheck": 1798118649261
+    "lastBadgeCheck": 1798122256032,
+    "lowStock": true
   },
   {
     "id": "dpx_1797956518659_14",
@@ -34109,7 +34109,7 @@
     "originalPrice": "₹99",
     "lastChecked": 1798122171830,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118650968,
+    "lastBadgeCheck": 1798122257932,
     "couponText": "Apply 2% coupon",
     "rating": 3.6,
     "reviewCount": null,
@@ -34230,7 +34230,7 @@
     "originalPrice": "₹2,120",
     "lastChecked": 1798122166987,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118638697,
+    "lastBadgeCheck": 1798122245182,
     "rating": 4,
     "reviewCount": null,
     "priceHistory": [
@@ -34282,9 +34282,10 @@
     "originalPrice": "₹385",
     "lastChecked": 1798122166987,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118638697,
+    "lastBadgeCheck": 1798122245182,
     "rating": 4.2,
-    "reviewCount": null
+    "reviewCount": null,
+    "lowStock": true
   },
   {
     "id": "ifs_1797955483304_1",
@@ -34398,7 +34399,7 @@
     "originalPrice": "₹1,050",
     "lastChecked": 1798120969630,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118640667,
+    "lastBadgeCheck": 1798122247331,
     "rating": 4,
     "reviewCount": null,
     "priceHistory": [
@@ -35111,7 +35112,7 @@
     "originalPrice": "₹448",
     "lastChecked": 1798117952282,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118652593,
+    "lastBadgeCheck": 1798122259642,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -38024,7 +38025,7 @@
     "originalPrice": "₹387",
     "lastChecked": 1798118557065,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118640667,
+    "lastBadgeCheck": 1798122247331,
     "rating": 4.2,
     "reviewCount": null,
     "priceHistory": [
@@ -38119,7 +38120,7 @@
     "originalPrice": "₹274",
     "lastChecked": 1798118557065,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118640667,
+    "lastBadgeCheck": 1798122247331,
     "couponText": "Apply 3% coupon",
     "rating": 5,
     "reviewCount": null
@@ -38207,7 +38208,7 @@
     "originalPrice": "₹4,999",
     "lastChecked": 1798117964433,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118642357,
+    "lastBadgeCheck": 1798122249035,
     "rating": 4.7,
     "reviewCount": null,
     "priceHistory": [
@@ -41283,10 +41284,11 @@
         "price": "₹1,286"
       }
     ],
-    "lastBadgeCheck": 1798118652593,
+    "lastBadgeCheck": 1798122259642,
     "rating": 3.6,
     "reviewCount": null,
-    "priceIncreased": true
+    "priceIncreased": true,
+    "lowStock": true
   },
   {
     "id": "ot_1797925553024_2",
@@ -42726,7 +42728,7 @@
     "originalPrice": "₹560",
     "lastChecked": 1798119157789,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118652593,
+    "lastBadgeCheck": 1798122259642,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -43011,7 +43013,7 @@
     "originalPrice": "₹930",
     "lastChecked": 1798118555378,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118652593,
+    "lastBadgeCheck": 1798122259642,
     "rating": 3.8,
     "reviewCount": null
   },
@@ -43218,7 +43220,7 @@
     "originalPrice": "₹280",
     "lastChecked": 1798117967262,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118642357
+    "lastBadgeCheck": 1798122249035
   },
   {
     "id": "ot_1797918054094_0",
@@ -43325,7 +43327,7 @@
     "originalPrice": "₹219",
     "lastChecked": 1798117371362,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118642357,
+    "lastBadgeCheck": 1798122249035,
     "rating": 4,
     "reviewCount": null
   },
@@ -45112,7 +45114,7 @@
     "originalPrice": "₹1,049",
     "lastChecked": 1798116763454,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118642357,
+    "lastBadgeCheck": 1798122249035,
     "rating": 4.5,
     "reviewCount": null,
     "priceHistory": [
@@ -45310,7 +45312,7 @@
     "originalPrice": "₹1,079",
     "lastChecked": 1798120956189,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117754736,
+    "lastBadgeCheck": 1798122239627,
     "rating": 3.9,
     "reviewCount": null
   },
@@ -46012,7 +46014,7 @@
     "originalPrice": "₹247",
     "lastChecked": 1798117967262,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118645980,
+    "lastBadgeCheck": 1798122252525,
     "rating": 4.6,
     "reviewCount": null,
     "priceHistory": [
@@ -46079,7 +46081,7 @@
     "addedAt": "2026-12-21T19:16:05.051Z",
     "originalPrice": "₹1,649",
     "lastChecked": 1798117372980,
-    "lastBadgeCheck": 1798118644216,
+    "lastBadgeCheck": 1798122250729,
     "rating": 3.8,
     "reviewCount": null,
     "lowStock": true
@@ -47210,7 +47212,7 @@
     "originalPrice": "₹156",
     "lastChecked": 1798117372980,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118647562,
+    "lastBadgeCheck": 1798122254268,
     "rating": 5,
     "reviewCount": null,
     "priceHistory": [
@@ -48520,7 +48522,7 @@
     "originalPrice": "₹152",
     "lastChecked": 1798117950894,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118647562,
+    "lastBadgeCheck": 1798122254268,
     "rating": 4.6,
     "reviewCount": null
   },
@@ -48546,7 +48548,7 @@
     "originalPrice": "₹2,200",
     "lastChecked": 1798117950894,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118647562,
+    "lastBadgeCheck": 1798122254268,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -48572,7 +48574,7 @@
     "originalPrice": "₹2,099",
     "lastChecked": 1798116764821,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118649261,
+    "lastBadgeCheck": 1798122256032,
     "rating": 5,
     "reviewCount": null
   },
@@ -49395,7 +49397,7 @@
     "originalPrice": "₹1,590",
     "lastChecked": 1798117950894,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118650968,
+    "lastBadgeCheck": 1798122257932,
     "rating": 4.1,
     "reviewCount": null
   },
@@ -49494,7 +49496,7 @@
     "originalPrice": "₹1,505",
     "lastChecked": 1798116766142,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118650968,
+    "lastBadgeCheck": 1798122257932,
     "rating": 3.9,
     "reviewCount": null,
     "priceHistory": [
@@ -50122,7 +50124,7 @@
     "originalPrice": "₹1,809",
     "lastChecked": 1798120959195,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117754736,
+    "lastBadgeCheck": 1798122239627,
     "rating": 4.1,
     "reviewCount": null,
     "priceHistory": [
@@ -53455,7 +53457,7 @@
     "originalPrice": "₹805",
     "lastChecked": 1798118550932,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117754736,
+    "lastBadgeCheck": 1798122241565,
     "lowStock": true
   },
   {
@@ -55255,7 +55257,7 @@
     "originalPrice": "₹1,144",
     "lastChecked": 1798118552392,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117756504,
+    "lastBadgeCheck": 1798122243355,
     "priceHistory": [
       {
         "date": "2026-12-21T09:21:11.224Z",
@@ -55331,7 +55333,7 @@
     "originalPrice": "₹899",
     "lastChecked": 1798118552392,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117758197,
+    "lastBadgeCheck": 1798122243355,
     "rating": 5,
     "reviewCount": null,
     "priceHistory": [
@@ -55632,7 +55634,7 @@
     "originalPrice": "₹1,989",
     "lastChecked": 1798116755280,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117758197,
+    "lastBadgeCheck": 1798122243355,
     "rating": 4.5,
     "reviewCount": null,
     "priceHistory": [
@@ -57651,7 +57653,7 @@
     "originalPrice": "₹2,399",
     "lastChecked": 1798110120363,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118644216,
+    "lastBadgeCheck": 1798122250729,
     "dead": "2026-12-24T11:09:00.653Z",
     "lowStock": true,
     "rating": 1,
@@ -57679,7 +57681,7 @@
     "originalPrice": "₹1,110",
     "lastChecked": 1798110120363,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118644216,
+    "lastBadgeCheck": 1798122250729,
     "dead": "2026-12-24T11:09:02.634Z",
     "rating": 2.5,
     "reviewCount": null
@@ -57706,7 +57708,7 @@
     "originalPrice": "₹1,184",
     "lastChecked": 1798110044206,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798118645980,
+    "lastBadgeCheck": 1798122252525,
     "dead": "2026-12-24T11:09:02.607Z",
     "rating": 2.5,
     "reviewCount": null
@@ -59476,7 +59478,7 @@
     "originalPrice": "₹589",
     "lastChecked": 1798053771788,
     "_verifiedByAmazon": true,
-    "lastBadgeCheck": 1798117758197,
+    "lastBadgeCheck": 1798122245182,
     "rating": 3,
     "reviewCount": null,
     "dead": "2026-12-23T19:54:02.768Z",
