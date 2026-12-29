@@ -2778,6 +2778,92 @@ async function convertToEarnKaroLink(url, env) {
   return null;
 }
 
+// ── ExtraPe Link Converter API (Primary for non-Amazon, EarnKaro backup) ─────
+const DEFAULT_EXTRAPE_ACCESS_TOKEN = 'eyJraWQiOiJlYzc3YmE5YS1jNzhiLTQyOTQtYWIyOC0yNDIwYzc5YjMwMDUiLCJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJhdWQiOiI2YTk3ZTFkMDRkODY3ODAzYTYyMTExODQiLCJpc3MiOiJodHRwczovL3d3dy5leHRyYXBlLmNvbSIsIm5hbWUiOiJBa3NoYXkgViIsImV4cCI6MTgwMTE2MjYzOCwidXNlcklkIjoiNmE5N2UxZDA0ZDg2NzgwM2E2MjExMTg0IiwiaWF0IjoxNzk4NTcwNjM4fQ.jPA59wpVU9H_cDYAuBIjsydEr8cD_IQWOnPFVH1LF2dK-vocHYstY7Cu_tq6ZsePPkvkYhNWdPNkzDsx8rbFBg';
+const DEFAULT_EXTRAPE_REMEMBER_TOKEN = '17985706381236a97e1d04d867803a62111848';
+
+async function convertToExtraPe(dealText, env) {
+  const accessToken = (env?.EXTRAPE_ACCESS_TOKEN || DEFAULT_EXTRAPE_ACCESS_TOKEN).trim();
+  const rememberToken = (env?.EXTRAPE_REMEMBER_TOKEN || DEFAULT_EXTRAPE_REMEMBER_TOKEN).trim();
+  if (!accessToken || !dealText) return null;
+  try {
+    const res = await fetchWithTimeout('https://www.extrape.com/handler/convertText', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json, text/plain, */*',
+        'accesstoken': accessToken,
+        'remembermetoken': rememberToken,
+        'content-type': 'application/json',
+        'origin': 'https://www.extrape.com',
+        'referer': 'https://www.extrape.com/link-converter',
+        'user-agent': 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36'
+      },
+      body: JSON.stringify({
+        inputText: encodeURIComponent(dealText),
+        bitlyConvert: false,
+        advanceMode: false
+      })
+    }, 15000);
+
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data?.convertedText) {
+        let decoded = data.convertedText;
+        try { decoded = decodeURIComponent(decoded); } catch {}
+        if (decoded && decoded.trim()) return decoded.trim();
+      }
+    } else {
+      const errText = await res.text().catch(() => '');
+      console.log(`ExtraPe API returned ${res.status}: ${errText.slice(0, 200)}`);
+    }
+  } catch (e) {
+    console.error('ExtraPe conversion failed:', e.message);
+  }
+  return null;
+}
+
+async function convertToExtraPeLink(url, env) {
+  if (!url) return null;
+  const canonical = await resolveCanonicalProductUrl(url);
+  const convertedText = await convertToExtraPe(canonical, env);
+  if (convertedText) {
+    const match = convertedText.match(/https?:\/\/[^\s]+/i);
+    if (match) return match[0];
+  }
+  return null;
+}
+
+function getExtraPeTokenStatus(env) {
+  const token = (env?.EXTRAPE_ACCESS_TOKEN || DEFAULT_EXTRAPE_ACCESS_TOKEN).trim();
+  try {
+    const parts = token.split('.');
+    if (parts.length >= 2) {
+      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(b64));
+      if (payload?.exp) {
+        const expMs = payload.exp * 1000;
+        const daysLeft = Math.ceil((expMs - Date.now()) / 86400000);
+        return {
+          expiresAt: new Date(expMs).toISOString(),
+          daysLeft,
+          expired: expMs <= Date.now()
+        };
+      }
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Primary non-Amazon affiliate link converter: tries ExtraPe first, falls back to EarnKaro.
+ */
+async function convertNonAmazonAffiliateLink(url, env) {
+  if (!url) return null;
+  const epLink = await convertToExtraPeLink(url, env);
+  if (epLink) return epLink;
+  return await convertToEarnKaroLink(url, env);
+}
+
 async function convertToCueLink(url, title, env, inputDescription, channelId, options = {}) {
   const apiKey = (env.CUELINKS_API_KEY || '').trim();
   if (!apiKey) return { link: buildManualCueLink(url, env), title, affiliated: null };
@@ -3170,9 +3256,9 @@ async function syncAndPostAjioCuratedDeal(env, options = {}) {
     return { success: false, message: 'No unposted product found across checked pages' };
   }
 
-  // Convert raw product URL to EarnKaro
+  // Convert raw product URL via ExtraPe (with EarnKaro fallback)
   const rawUrl = `https://www.ajio.com${selected.url.startsWith('/') ? '' : '/'}${selected.url}`;
-  const ekaroLink = await convertToEarnKaroLink(rawUrl, env);
+  const ekaroLink = await convertNonAmazonAffiliateLink(rawUrl, env);
   const finalLink = ekaroLink || rawUrl;
 
   const brand = selected.fnlColorVariantData?.brandName || selected.brandName || '';
@@ -3345,13 +3431,13 @@ async function cronSyncAndPublishNonAmazonDeals(env, force = false) {
         continue;
       }
 
-      // Convert link: EarnKaro is default for non-Amazon stores (with CueLinks fallback)
+      // Convert link: ExtraPe is primary for non-Amazon stores, EarnKaro backup (with CueLinks fallback)
       const isShopsy = isShopsyDeal(deal) || /shopsy\.in|bitli\.in/i.test(deal.link || '');
       let finalAffiliateLink = null;
       let cleanedTitle = deal.title || '';
       let cleanedDescription = null;
 
-      const ekaroLink = await convertToEarnKaroLink(deal.link, env);
+      const ekaroLink = await convertNonAmazonAffiliateLink(deal.link, env);
       const { link: cueLink, title: cTitle, description: cDesc } =
         await convertToCueLink(deal.link, deal.title || '', env, deal.title || '');
       finalAffiliateLink = ekaroLink || cueLink;
@@ -6359,7 +6445,7 @@ function isNonAmazonDeal(p) {
 
   // Other non-Amazon stores: exclude CueLinks until approved
   if (link.includes('linksredirect.com') || link.includes('cuelinks.com') || link.includes('clnk.in')) return false;
-  return /(?:ekaro|earnkaro|fktr\.in|fkrt\.(?:co|cc)|myntr\.(?:it|in))/i.test(link);
+  return /(?:ekaro|earnkaro|fktr\.in|fkrt\.(?:co|cc)|myntr\.(?:it|in)|ajiio\.(?:in|co)|extp\.in)/i.test(link);
 }
 
 function meetsAutoPostPlusCriteria(p) {
@@ -8206,13 +8292,13 @@ async function handleTelegramWebhook(request, env) {
         placeholders.push({ placeholder, replacement: `<a href="${escHtml(taggedUrl)}">👉 Check Now</a>` });
       }
     } else {
-      // Non-Amazon multi-link: convert all via EarnKaro (with CueLinks fallback)
+      // Non-Amazon multi-link: convert all via ExtraPe (with EarnKaro & CueLinks fallback)
       for (let i = 0; i < allUrls.length; i++) {
         const rawUrl = allUrls[i];
-        let convertedUrl = await convertToEarnKaroLink(rawUrl, env);
+        let convertedUrl = await convertNonAmazonAffiliateLink(rawUrl, env);
         if (!convertedUrl) {
           const canonical = await resolveCanonicalProductUrl(rawUrl);
-          convertedUrl = await convertToEarnKaroLink(canonical, env);
+          convertedUrl = await convertNonAmazonAffiliateLink(canonical, env);
         }
         if (!convertedUrl) {
           convertedUrl = buildManualCueLink(rawUrl, env);
@@ -8297,10 +8383,17 @@ async function handleTelegramWebhook(request, env) {
       storeName = formatStoreName(store);
 
       try {
-        const ekLink = await convertToEarnKaroLink(canonicalUrl, env);
+        const ekLink = await convertNonAmazonAffiliateLink(canonicalUrl, env);
         if (ekLink) finalAffiliateUrl = ekLink;
       } catch (e) {
-        console.error('EarnKaro conversion failed in bot:', e.message);
+        console.error('Non-Amazon affiliate conversion failed in bot:', e.message);
+      }
+
+      if (!finalAffiliateUrl && text.length > rawUrl.length) {
+        try {
+          const epText = await convertToExtraPe(rawUrl, env);
+          if (epText && epText.startsWith('http')) finalAffiliateUrl = epText;
+        } catch {}
       }
 
       if (!finalAffiliateUrl && text.length > rawUrl.length) {
@@ -8929,9 +9022,9 @@ export default {
 
             if (!cuelink || converter === 'earnkaro') {
               try {
-                ekaroLink = await convertToEarnKaroLink(finalUrl, env);
+                ekaroLink = await convertNonAmazonAffiliateLink(finalUrl, env);
               } catch (e) {
-                console.error('EarnKaro link conversion failed in /fetchtitle:', e.message);
+                console.error('ExtraPe/EarnKaro link conversion failed in /fetchtitle:', e.message);
               }
             }
 
@@ -9351,7 +9444,7 @@ export default {
         if (!targetUrl) return json({ error: 'Missing url parameter' }, 400);
 
         try {
-          const ekaroLink = await convertToEarnKaroLink(targetUrl, env);
+          const ekaroLink = await convertNonAmazonAffiliateLink(targetUrl, env);
           if (ekaroLink) {
             return json({ success: true, link: ekaroLink });
           }
@@ -10151,7 +10244,7 @@ export default {
           getScraperStatus(env),
           getSyncErrors(env)
         ]);
-        return json({ statuses, errors });
+        return json({ statuses, errors, extraPeToken: getExtraPeTokenStatus(env) });
       }
 
       // ── GET /sync-errors ─────────────────────────────────────────────────────

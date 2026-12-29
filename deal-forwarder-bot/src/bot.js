@@ -877,6 +877,8 @@ async function main(options = {}) {
       // 3. Process text and convert links
       const conversionOptions = {
         amazonTag: config.amazon_tag || 'tgamzn-21',
+        extrapeAccessToken: process.env.EXTRAPE_ACCESS_TOKEN || config.extrape_access_token,
+        extrapeRememberToken: process.env.EXTRAPE_REMEMBER_TOKEN || config.extrape_remember_token,
         earnkaroToken: process.env.EARNKARO_API_TOKEN || config.earnkaro_api_token,
         cuelinksPubId: config.cuelinks_pub_id || '268568',
         cuelinksApiKey: config.cuelinks_api_key || process.env.CUELINKS_API_KEY,
@@ -902,13 +904,13 @@ async function main(options = {}) {
                  l.convertedUrl.includes('tag=dbitg-21') ||
                  l.convertedUrl.includes('tag=dealbuster');
         }
-        // For Shopsy: CueLinks is the default converter (clnk.in, linksredirect.com) with EarnKaro/bitli fallback
+        // For Shopsy: CueLinks is the default converter (clnk.in, linksredirect.com) with ExtraPe/EarnKaro/bitli fallback
         if (l.store === 'shopsy') {
-          return /(?:clnk\.in|linksredirect\.com|linkredirect\.in|bitli\.in|ekaro\.in|fktr\.in|fkrt\.(?:cc|co))/i.test(l.convertedUrl);
+          return /(?:clnk\.in|linksredirect\.com|linkredirect\.in|bitli\.in|ekaro\.in|fktr\.in|fkrt\.(?:cc|co)|extp\.in)/i.test(l.convertedUrl);
         }
-        // For Flipkart, Myntra, Ajio: STRICTLY REQUIRE EarnKaro shortlink
+        // For Flipkart, Myntra, Ajio: STRICTLY REQUIRE ExtraPe or EarnKaro shortlink
         if (['flipkart', 'myntra', 'ajio'].includes(l.store)) {
-          return /(?:ekaro\.in|fktr\.in|fkrt\.(?:cc|co)|bitli\.in|myntr\.(?:it|in)|ajiio\.(?:in|co))/i.test(l.convertedUrl);
+          return /(?:ekaro\.in|fktr\.in|fkrt\.(?:cc|co)|bitli\.in|myntr\.(?:it|in)|ajiio\.(?:in|co)|extp\.in)/i.test(l.convertedUrl);
         }
         // For other stores (e.g. Meesho where EarnKaro is unavailable), accept CueLinks
         return /(?:clnk\.in|linksredirect\.com|linkredirect\.in|ekaro\.in)/i.test(l.convertedUrl);

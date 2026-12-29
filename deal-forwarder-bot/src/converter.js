@@ -155,7 +155,62 @@ export function extractAmazonAsin(url) {
 }
 
 /**
- * EarnKaro API converter
+ * ExtraPe API converter (Primary for non-Amazon)
+ */
+const DEFAULT_EXTRAPE_ACCESS_TOKEN = 'eyJraWQiOiJlYzc3YmE5YS1jNzhiLTQyOTQtYWIyOC0yNDIwYzc5YjMwMDUiLCJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJhdWQiOiI2YTk3ZTFkMDRkODY3ODAzYTYyMTExODQiLCJpc3MiOiJodHRwczovL3d3dy5leHRyYXBlLmNvbSIsIm5hbWUiOiJBa3NoYXkgViIsImV4cCI6MTgwMTE2MjYzOCwidXNlcklkIjoiNmE5N2UxZDA0ZDg2NzgwM2E2MjExMTg0IiwiaWF0IjoxNzk4NTcwNjM4fQ.jPA59wpVU9H_cDYAuBIjsydEr8cD_IQWOnPFVH1LF2dK-vocHYstY7Cu_tq6ZsePPkvkYhNWdPNkzDsx8rbFBg';
+const DEFAULT_EXTRAPE_REMEMBER_TOKEN = '17985706381236a97e1d04d867803a62111848';
+
+export async function convertToExtraPe(dealUrlOrText, accessToken, rememberToken) {
+  const token = (accessToken || process.env.EXTRAPE_ACCESS_TOKEN || DEFAULT_EXTRAPE_ACCESS_TOKEN).trim();
+  const remToken = (rememberToken || process.env.EXTRAPE_REMEMBER_TOKEN || DEFAULT_EXTRAPE_REMEMBER_TOKEN).trim();
+  if (!token || !dealUrlOrText) return null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch('https://www.extrape.com/handler/convertText', {
+        method: 'POST',
+        headers: {
+          'accept': 'application/json, text/plain, */*',
+          'accesstoken': token,
+          'remembermetoken': remToken,
+          'content-type': 'application/json',
+          'origin': 'https://www.extrape.com',
+          'referer': 'https://www.extrape.com/link-converter',
+          'user-agent': 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36',
+        },
+        body: JSON.stringify({
+          inputText: encodeURIComponent(dealUrlOrText),
+          bitlyConvert: false,
+          advanceMode: false,
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.convertedText) {
+          let decoded = data.convertedText;
+          try { decoded = decodeURIComponent(decoded); } catch {}
+          const match = decoded.match(/https?:\/\/[^\s]+/i);
+          if (match) return match[0];
+        }
+        // Empty convertedText means store/URL unsupported on ExtraPe -> fall back cleanly
+        return null;
+      } else {
+        const errText = await res.text().catch(() => '');
+        console.warn(`⚠️ ExtraPe API attempt ${attempt} returned HTTP ${res.status}: ${errText.slice(0, 100)}`);
+      }
+    } catch (err) {
+      if (attempt === 2) {
+        console.warn('⚠️ ExtraPe conversion error:', err.message);
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * EarnKaro API converter (Backup for non-Amazon)
  */
 export async function convertToEarnKaro(dealUrlOrText, token) {
   const authToken = (token || process.env.EARNKARO_API_TOKEN || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YTk0ZTM2Y2ZhNjMxOWMyMmVhMzkyMDkiLCJlYXJua2FybyI6IjEwMjk5MjIiLCJpYXQiOjE3ODgxODg1Mzl9.2XEPFAfOL8X9s7yoCu2aAMKB2-iBZF8g_BuDRXgoB_o').trim();
@@ -665,7 +720,7 @@ export async function convertDealUrl(rawUrl, options = {}) {
   // Always use canonical ID if found; fallback to cleaned store URL
   const canonicalId = canonical?.id || `${store}_${cleanUrl}`;
 
-  // 5. Convert link: CueLinks for Meesho; EarnKaro for Flipkart/Myntra/Ajio/Shopsy
+  // 5. Convert link: CueLinks for Meesho; ExtraPe primary + EarnKaro backup for Flipkart/Myntra/Ajio/Shopsy
   const cuelinksPubId = options.cuelinksPubId || '268568';
   let cuelink = null;
   let ekaroLink = null;
@@ -673,13 +728,24 @@ export async function convertDealUrl(rawUrl, options = {}) {
   if (store === 'meesho') {
     cuelink = await convertToCueLinks(cleanUrl, options) || buildCueLinksUrl(cleanUrl, cuelinksPubId);
   } else {
-    // Flipkart, Myntra, Ajio, Shopsy
-    ekaroLink = await convertToEarnKaro(cleanUrl, earnkaroToken);
+    // Flipkart, Myntra, Ajio, Shopsy — try ExtraPe first
+    ekaroLink = await convertToExtraPe(cleanUrl, options.extrapeAccessToken, options.extrapeRememberToken);
     if (!ekaroLink && cleanWebUrl !== cleanUrl) {
-      ekaroLink = await convertToEarnKaro(cleanWebUrl, earnkaroToken);
+      ekaroLink = await convertToExtraPe(cleanWebUrl, options.extrapeAccessToken, options.extrapeRememberToken);
     }
     if (!ekaroLink && cleanUrl !== rawUrl) {
-      ekaroLink = await convertToEarnKaro(rawUrl, earnkaroToken);
+      ekaroLink = await convertToExtraPe(rawUrl, options.extrapeAccessToken, options.extrapeRememberToken);
+    }
+
+    // Fallback to EarnKaro if ExtraPe failed or doesn't support this store/link
+    if (!ekaroLink) {
+      ekaroLink = await convertToEarnKaro(cleanUrl, earnkaroToken);
+      if (!ekaroLink && cleanWebUrl !== cleanUrl) {
+        ekaroLink = await convertToEarnKaro(cleanWebUrl, earnkaroToken);
+      }
+      if (!ekaroLink && cleanUrl !== rawUrl) {
+        ekaroLink = await convertToEarnKaro(rawUrl, earnkaroToken);
+      }
     }
   }
 

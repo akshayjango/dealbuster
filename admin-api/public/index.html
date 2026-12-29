@@ -1065,6 +1065,10 @@
         </div>
         <div class="cta-arrow">›</div>
       </div>
+      <div id="extraPeExpiryBanner" style="display:none; margin-bottom:14px; padding:12px 16px; border-radius:10px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:0.88rem; font-weight:600; align-items:center; justify-content:space-between; gap:12px;">
+        <span id="extraPeExpiryText"></span>
+        <button type="button" onclick="document.getElementById('extraPeExpiryBanner').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:1rem;color:inherit;padding:0 4px;" title="Dismiss">✕</button>
+      </div>
       <!-- Stats -->
       <div class="stats-row">
         <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value" id="statTotal">—</div></div>
@@ -2804,14 +2808,38 @@ async function updateScraperStatuses() {
   try {
     let backendStatuses = {};
     let syncErrors = [];
+    let extraPeToken = null;
     try {
       const resp = await apiFetch('/scraper-status');
       if (resp.ok) {
         const data = await resp.json();
         backendStatuses = data.statuses || {};
         syncErrors = data.errors || [];
+        extraPeToken = data.extraPeToken || null;
       }
     } catch {}
+
+    const epBanner = document.getElementById('extraPeExpiryBanner');
+    const epText = document.getElementById('extraPeExpiryText');
+    if (epBanner && epText && extraPeToken) {
+      const istDay = Number(new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric' }));
+      if (extraPeToken.expired) {
+        epBanner.style.background = '#fee2e2';
+        epBanner.style.borderColor = '#ef4444';
+        epBanner.style.color = '#991b1b';
+        epText.textContent = '⚠️ ExtraPe token expired! Non-Amazon deals are using EarnKaro backup. Log in to extrape.com and update the token.';
+        epBanner.style.display = 'flex';
+      } else if (extraPeToken.daysLeft <= 3 || istDay === 30) {
+        const expDateStr = new Date(extraPeToken.expiresAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+        epBanner.style.background = '#fef3c7';
+        epBanner.style.borderColor = '#f59e0b';
+        epBanner.style.color = '#92400e';
+        epText.textContent = `🔔 ExtraPe Token Reminder: Expires in ${extraPeToken.daysLeft} day(s) (${expDateStr}). Update from extrape.com (EarnKaro backup takes over automatically if expired).`;
+        epBanner.style.display = 'flex';
+      } else {
+        epBanner.style.display = 'none';
+      }
+    }
 
     const sources = [
       { key: 'indiafreestuff', errName: 'IndiaFreeStuff', prefix: 'ifs_', countId: 'statusIfsCount', badgeId: 'statusIfsBadge', subId: 'statusIfsSubtext' },
