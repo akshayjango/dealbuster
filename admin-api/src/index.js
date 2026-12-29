@@ -3162,9 +3162,15 @@ async function checkListingAvailability(url, scrapedPrice, env) {
 }
 
 
-// ── Ajio Curated 4★+ Deals (Every 15 min, 8am-11pm IST, 7-day dedup, EarnKaro) ─────
+// ── Ajio Curated 4★+ Deals (Every 15 min, 8am-11pm IST, 7-day dedup, ExtraPe/EarnKaro) ─────
+const PAUSE_AJIO_CURATED_SYNC = true;
+
 async function syncAndPostAjioCuratedDeal(env, options = {}) {
   const isForce = options.force === true;
+  if (PAUSE_AJIO_CURATED_SYNC && !isForce) {
+    console.log('Ajio curated: paused temporarily.');
+    return { success: true, skipped: 'paused' };
+  }
   const now = Date.now();
 
   // Daytime check: 8:00 AM - 11:00 PM IST (UTC+5:30)
