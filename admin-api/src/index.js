@@ -6404,7 +6404,7 @@ function getProductRating(p) {
 }
 
 // Temporary toggle: pause all Amazon deals/links from being auto-posted to @dealbusterindia
-const PAUSE_AMAZON_TG_POSTS = false;
+const PAUSE_AMAZON_TG_POSTS = true;
 
 function isAmazonDeal(deal) {
   if (!deal) return false;
